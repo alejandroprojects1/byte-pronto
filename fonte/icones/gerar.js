@@ -51,13 +51,13 @@ void main(){
   if(!ok){cor=vec4(0.);return;}
   vec3 p=o+d*t,n=nor(p),l=normalize(vec3(-.55,.85,.75)),f=normalize(vec3(.9,.1,.55)),v=-d,h=normalize(l+v);
   bool frente=m.y>10.;float id=frente?m.y-10.:m.y;vec3 b;
-  if(id<1.5)b=lin(vec3(1.,.795,.13));else if(id<2.5)b=lin(vec3(.17,.24,.96));else if(id<3.5){
+  if(id<1.5)b=lin(vec3(.86,.86,.855));else if(id<2.5)b=lin(vec3(.10,.10,.105));else if(id<3.5){
     vec3 q=pl(p,frente?1:0);b=lin(vec3(.985));if(q.z>.055){vec2 a=vec2(q.x/.62*105.+105.,148.5-q.y/.877*148.5);if(tinta(a,frente))b=lin(vec3(.075,.08,.13));}
-    else b=lin(vec3(1.,.40,.23));}
-  else b=lin(vec3(.17,.24,.96));
+    else b=lin(vec3(.16,.16,.165));}
+  else b=lin(vec3(.10,.10,.105));
   float s=sombra(p+n*.01,l),a=ao(p,n),dl=max(dot(n,l),0.),env=dl*.75+.25*smoothstep(-.4,1.,dot(n,l));
   vec3 c=b*(vec3(1.,.97,.92)*1.22*env*mix(.34,1.,s)+vec3(.80,.86,1.)*.62*(.6+.4*n.y)*a+vec3(1.,.72,.62)*.22*max(dot(n,f),0.)*a);
-  if(id<1.5)c+=lin(vec3(1.,.45,.12))*.11*(1.-a+.35*(1.-s)); // cor quente nas dobras
+  
   c+=vec3(1.)*pow(max(dot(n,h),0.),70.)*.38*s; c+=vec3(1.)*pow(1.-max(dot(n,v),0.),3.5)*.17*a;
   c=c/(1.+max(max(c.r,c.g),c.b)*.10)*1.06;
   cor=vec4(pow(clamp(c,0.,1.),vec3(1./2.2)),1.);}`;

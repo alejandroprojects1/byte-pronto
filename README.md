@@ -1,6 +1,6 @@
-<picture><source media="(prefers-color-scheme: dark)" srcset="fonte/icones/logo-branca.svg"><img src="fonte/icones/logo.svg" alt="Bytepronto" width="520"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="fonte/icones/logo-branca.svg"><img src="fonte/icones/logo.svg" alt="Byte-Pronto" width="520"></picture>
 
-# Bytepronto
+# Byte-Pronto
 
 Jogo de sala de aula para ensinar números binários.
 
