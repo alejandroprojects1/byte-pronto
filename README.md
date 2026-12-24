@@ -10,16 +10,22 @@ O jogo sorteia um número. O grupo levanta placas de 0 e 1 e forma esse número 
 2. Imprima as placas de `placas-e-regras.pdf`: páginas 2 e 3, frente e verso, 8 cópias.
 3. Na imagem da câmera, o valor 128 fica à esquerda.
 
-Também dá para jogar sem câmera, tocando nas placas da tela.
+## Três jeitos de jogar
 
-A imagem da câmera é lida no próprio computador. O jogo não grava nem envia nada.
+- **Placas:** o grupo levanta placas de papel e a câmera confere.
+- **Mãos:** o estudante leva a mão até cada casa na tela. Indicador para cima liga (1). Mão fechada ou em O desliga (0). Só funciona pelo link do jogo, com internet na primeira vez.
+- **Toque:** sem câmera, tocando nas placas da tela.
+
+A imagem da câmera é lida no próprio computador. O jogo não grava nem envia nada: a página bloqueia o contato com outros sites.
 
 ## Situação
 
-A leitura das placas foi testada só com imagens e vídeos simulados. Falta testar com câmera e estudantes de verdade.
+A leitura das placas e das mãos foi testada só com imagens e vídeos simulados. Falta testar com câmera e estudantes de verdade.
 
 ## Para mudar o jogo
 
 Edite os arquivos da pasta `fonte` e rode `node fonte/montar.js`. Para gerar o PDF, é preciso ter o Playwright instalado.
 
 As fontes Bricolage Grotesque e Hanken Grotesk usam a licença SIL Open Font License.
+
+A leitura das mãos usa o MediaPipe, do Google, com licença Apache 2.0. Os arquivos estão na pasta `maos`.

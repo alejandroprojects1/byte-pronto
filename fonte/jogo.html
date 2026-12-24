@@ -3,6 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<!-- Nada sai do computador: o leitor de mãos não pode falar com nenhum outro site. -->
+<meta http-equiv="Content-Security-Policy" content="connect-src 'self' blob: data:">
 <title>Byte-Pronto</title>
 <style>
 /*FONTES*/
@@ -28,6 +30,7 @@ button{cursor:pointer;border:0;background:none}
 .placa .v{font-size:max(.3em,13px);letter-spacing:-.02em;line-height:1;opacity:.85}
 .placa.um{background:#fff;color:var(--preto)}
 .placa.vazia .b{opacity:.35}
+.placa.foco{box-shadow:0 0 0 5px var(--t)}
 button.placa:not(:disabled):hover{box-shadow:0 0 0 4px color-mix(in srgb,var(--t) 55%,transparent)}
 .placa:disabled{cursor:default}
 
@@ -49,6 +52,7 @@ legend{font-weight:700;margin-bottom:.45em;padding:0}
 .op label:hover span{background:#dcdfea}
 .op input:checked+span{background:var(--preto);color:#fff}
 .op input:focus-visible+span{outline:3px solid var(--bg);outline-offset:2px}
+#dica{margin-top:.5em;font-size:.88em;color:#4b5066;min-height:2.8em}
 .dupla{display:grid;grid-template-columns:1fr 1fr;gap:clamp(13px,2.2vh,24px)}
 #nomes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:8px}
 #nomes label{display:flex;align-items:center;gap:.5em;background:var(--cinza);border-radius:12px;padding:.42em .7em}
@@ -91,6 +95,7 @@ legend{font-weight:700;margin-bottom:.45em;padding:0}
 .tela video,.tela canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
 .tela video.esp{transform:scaleX(-1)}
 #vejo{position:absolute;left:14px;top:14px;background:var(--preto);padding:.35em .95em;border-radius:99px;font-weight:700}
+#girar{position:absolute;right:14px;top:14px;background:var(--preto);padding:.35em .95em}
 #placas{flex:none;height:clamp(90px,31vh,380px)}
 #placas .placa{font-size:clamp(2rem,min(17vh,8.4vw),12rem)}
 .comcam #placas{height:clamp(80px,19vh,220px)}
@@ -133,9 +138,9 @@ legend{font-weight:700;margin-bottom:.45em;padding:0}
     <div class="brinca"><div id="brincaN" class="num" aria-live="polite"></div><div id="brinca" class="placas num"></div></div>
   </div>
   <form class="ajustes" id="form">
-    <fieldset><legend>Quem confere as placas</legend><div class="op" data-op="modo"></div></fieldset>
+    <fieldset><legend>Como jogar</legend><div class="op" data-op="modo"></div><p id="dica"></p></fieldset>
     <div class="dupla">
-      <fieldset><legend>Pessoas por grupo</legend><div class="op" data-op="pessoas"></div></fieldset>
+      <fieldset><legend id="legPessoas"></legend><div class="op" data-op="pessoas"></div></fieldset>
       <fieldset><legend>Números sorteados</legend><div class="op" data-op="nivel"></div></fieldset>
       <fieldset><legend>Tempo, em segundos</legend><div class="op" data-op="tempo"></div></fieldset>
       <fieldset><legend>Rodadas por grupo</legend><div class="op" data-op="rodadas"></div></fieldset>
@@ -162,7 +167,7 @@ legend{font-weight:700;margin-bottom:.45em;padding:0}
       <div id="numero" class="num" aria-live="polite">?</div>
       <div id="tempo" class="num" role="timer"></div>
     </div>
-    <div class="cam" id="cam" hidden><div class="tela"><video id="video" autoplay playsinline muted></video><canvas id="marcas"></canvas><div id="vejo">Abrindo a câmera…</div></div></div>
+    <div class="cam" id="cam" hidden><div class="tela"><video id="video" autoplay playsinline muted></video><canvas id="marcas"></canvas><div id="vejo">Abrindo a câmera…</div><button class="bt" id="girar" hidden>Inverter imagem</button></div></div>
   </section>
   <div id="placas" class="placas num"></div>
   <footer class="pe">
@@ -235,7 +240,7 @@ function opcoes() {
   const niveis = [15]; if (A.pessoas > 4) niveis.push(127); if (A.pessoas > 7) niveis.push(255);
   if (!niveis.includes(A.nivel)) A.nivel = niveis[niveis.length - 1];
   const t = {
-    modo: [['camera', 'Câmera'], ['toque', 'Sem câmera']], pessoas: [4, 5, 6, 7, 8].map(n => [n, n]),
+    modo: [['camera', 'Placas'], ['mao', 'Mãos'], ['toque', 'Toque']], pessoas: [4, 5, 6, 7, 8].map(n => [n, n]),
     nivel: niveis.map(n => [n, 'Até ' + Math.min(n, 2 ** A.pessoas - 1)]), tempo: [30, 60, 90, 120].map(n => [n, n]),
     rodadas: [1, 2, 3, 5].map(n => [n, n]), grupos: [1, 2, 3, 4, 5, 6].map(n => [n, n])
   };
@@ -250,7 +255,10 @@ function opcoes() {
     n.oninput = () => { A.nomes[i] = n.value; salvar(); }; l.append(c, n); $('nomes').append(l);
   }
   $('ajuda').checked = A.ajuda;
+  $('dica').textContent = { camera: 'O grupo levanta as placas de papel e a câmera confere.', mao: 'Leve a mão até cada casa na tela. Indicador para cima liga (1). Mão fechada ou em O desliga (0).', toque: 'Sem câmera. Toque nas placas da tela para virar.' }[A.modo];
+  $('legPessoas').textContent = A.modo === 'camera' ? 'Pessoas por grupo' : 'Quantidade de casas';
 }
+const comCam = () => A.modo !== 'toque';
 $('form').addEventListener('change', e => {
   const k = e.target.name; if (k) { A[k] = k === 'modo' ? e.target.value : +e.target.value; opcoes(); }
   A.ajuda = $('ajuda').checked; salvar();
@@ -289,12 +297,14 @@ function comecar(treino) {
 }
 function proximaVez() {
   J.fase = J.treino ? 'treino' : 'pronto'; J.alvo = null; J.conferida = ''; J.revelado = false; J.resta = A.tempo;
-  if (A.modo === 'toque') bits.fill(0);
+  limpar();
   if (J.treino) recado('Formem um número e calculem o valor.', 'Depois, toquem em Revelar.');
-  else recado(`${nomeGrupo(J.vez % A.grupos)}, a vez é de vocês!`, 'Peguem as placas e sorteiem o número.');
+  else recado(`${nomeGrupo(J.vez % A.grupos)}, a vez é de vocês!`, A.modo === 'camera' ? 'Peguem as placas e sorteiem o número.' : 'Sorteiem o número.');
   pintar();
 }
-let giro;
+// no modo mão, cada casa começa vazia (null) até alguém mostrar 0 ou 1
+function limpar() { bits.fill(A.modo === 'mao' ? null : 0); segura = {}; }
+let giro, segura = {}, mudou = 0;
 function sortear() {
   let n; const max = maximo();
   if (J.usados.length >= max) J.usados = [];
@@ -303,8 +313,8 @@ function sortear() {
   let k = 0; clearInterval(giro);
   giro = setInterval(() => {
     if (++k < 15) { $('numero').textContent = 1 + Math.floor(Math.random() * max); sons.gira(); return; }
-    clearInterval(giro); J.alvo = n; J.fase = 'valendo'; J.fim = performance.now() + A.tempo * 1000; fileira.zerar();
-    recado('Valendo!', A.modo === 'camera' ? 'Fiquem parados com as placas para a câmera conferir.' : 'Toquem nas placas para virar.'); pintar(); $('principal').blur();
+    clearInterval(giro); J.alvo = n; J.fase = 'valendo'; J.fim = performance.now() + A.tempo * 1000; fileira.zerar(); if (A.modo === 'mao') limpar();
+    recado('Valendo!', { camera: 'Fiquem parados com as placas para a câmera conferir.', mao: 'Leve a mão até cada casa e mostre 1 ou 0.', toque: 'Toquem nas placas para virar.' }[A.modo]); pintar(); $('principal').blur();
   }, 90);
 }
 function conferir(seq) {
@@ -316,7 +326,7 @@ function conferir(seq) {
     recado(`Certo! ${conta(J.alvo)}`, `Mais ${p} pontos para ${nomeGrupo(J.vez % A.grupos)}.`); pintar(); festejar(); return;
   }
   sons.errado();
-  recado(d > 0 ? `Vocês formaram ${v}. ${d === 1 ? 'Falta' : 'Faltam'} ${d}.` : `Vocês formaram ${v}. Tem ${-d} a mais.`, 'O tempo continua. Mudem as placas!');
+  recado(d > 0 ? `Vocês formaram ${v}. ${d === 1 ? 'Falta' : 'Faltam'} ${d}.` : `Vocês formaram ${v}. Tem ${-d} a mais.`, A.modo === 'mao' ? 'O tempo continua. Mude as casas!' : 'O tempo continua. Mudem as placas!');
 }
 function acabou(tempo) {
   J.fase = 'fim'; if (tempo) { J.resta = 0; sons.tempo(); }
@@ -334,12 +344,13 @@ function placar() {
 }
 function principal() {
   if (J.fase === 'pronto') sortear();
-  else if (J.fase === 'valendo' && A.modo === 'toque') { J.conferida = ''; conferir(bits.join('')); }
+  else if (J.fase === 'valendo' && A.modo !== 'camera') { if (bits.includes(null)) return recado('Ainda há casas vazias.', 'Mostre 1 ou 0 em cada uma.'); J.conferida = ''; conferir(bits.join('')); }
   else if (J.fase === 'pausa') pausar();
   else if (J.fase === 'fim') avancar();
   else if (J.fase === 'treino') {
     if (J.revelado) return proximaVez();
-    const s = A.modo === 'camera' ? leitura.completa && leitura.seq : bits.join('');
+    const s = A.modo === 'camera' ? leitura.completa && leitura.seq : !bits.includes(null) && bits.join('');
+    if (!s && A.modo === 'mao') return recado('Ainda há casas vazias.', 'Mostre 1 ou 0 em cada uma.');
     if (!s) return recado(`Preciso ver as ${A.pessoas} placas.`, 'Levantem as placas e fiquem parados.');
     J.revelado = true; J.alvo = parseInt(s, 2); sons.certo(); recado(conta(J.alvo), `Em binário: ${s}`); pintar();
   }
@@ -359,7 +370,7 @@ function pintar() {
   $('principal').textContent = f === 'fim' ? (J.vez + 1 >= A.grupos * A.rodadas ? 'Ver o placar' : 'Próximo grupo') : t[f];
   $('principal').hidden = f === 'valendo' && cam; $('principal').disabled = f === 'sorteando';
   $('pausa').hidden = f !== 'valendo'; $('desistir').hidden = f !== 'valendo';
-  $('trocar').textContent = cam ? 'Sem câmera' : 'Usar câmera'; $('trocar').hidden = f === 'sorteando';
+  $('trocar').textContent = comCam() ? 'Sem câmera' : 'Usar câmera'; $('trocar').hidden = f === 'sorteando';
   $('som').innerHTML = `<svg viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18.500V5.500L7.500 9.500z"/>${A.som ? '<path d="M15.500 9.200a4 4 0 0 1 0 5.600M18.300 6.500a8 8 0 0 1 0 11"/>' : '<path d="M16 9.500l5 5M21 9.500l-5 5"/>'}</svg>`;
   $('som').title = A.som ? 'Desligar som' : 'Ligar som'; $('som').setAttribute('aria-label', $('som').title);
   $('sair').title = J.treino ? 'Sair do treino' : 'Encerrar o jogo'; $('sair').setAttribute('aria-label', $('sair').title);
@@ -367,9 +378,9 @@ function pintar() {
 }
 function pintarValores() {
   const cam = A.modo === 'camera', fim = (J.fase === 'fim' || J.revelado) && J.alvo !== null;
-  const s = fim ? texto(J.alvo) : cam ? (leitura.completa ? leitura.seq : '') : bits.join('');
+  const s = fim ? texto(J.alvo) : cam ? (leitura.completa ? leitura.seq : '') : bits.map(b => b === null ? '' : '' + b);
   const pode = !cam && (J.fase === 'valendo' || J.fase === 'pronto' || (J.fase === 'treino' && !J.revelado));
-  pintarPlacas($('placas'), A.pessoas, s, A.ajuda || fim, pode && (i => { bits[i] ^= 1; nota(bits[i] ? 620 : 380, 0, .05); pintarValores(); }));
+  pintarPlacas($('placas'), A.pessoas, s, A.ajuda || fim, pode && (i => { bits[i] = bits[i] ? 0 : 1; mudou = performance.now(); nota(bits[i] ? 620 : 380, 0, .05); pintarValores(); }));
 }
 let ultimoSeg = -1;
 function relogio() {
@@ -400,25 +411,27 @@ async function abrirCamera(id) {
     if (!navigator.mediaDevices) throw { name: 'SemSuporte' };
     const f = await navigator.mediaDevices.getUserMedia({ audio: false, video: { width: { ideal: 1280 }, height: { ideal: 720 }, ...(id ? { deviceId: { exact: id } } : {}) } });
     if (meu !== pedido) return f.getTracks().forEach(t => t.stop());
+    if (A.modo === 'mao' && !leitorMao) { $('vejo').textContent = 'Carregando o leitor de mãos…'; try { await carregarMaos(); } catch (e) { f.getTracks().forEach(t => t.stop()); throw { name: 'Maos' }; } if (meu !== pedido) return f.getTracks().forEach(t => t.stop()); }
     fluxo = f; video.srcObject = f; espelhar = false; votosEsp = []; video.classList.remove('esp');
-    f.getVideoTracks()[0].onended = () => { if (fluxo === f) semCamera({ name: 'Parou' }); };
+    espelhar = A.modo === 'mao' && !A.invertida; video.classList.toggle('esp', espelhar); f.getVideoTracks()[0].onended = () => { if (fluxo === f) semCamera({ name: 'Parou' }); };
     const l = (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === 'videoinput');
     $('camera').innerHTML = ''; l.forEach((d, i) => { const o = new Option(d.label || 'Câmera ' + (i + 1), d.deviceId); o.selected = d.deviceId === f.getVideoTracks()[0].getSettings().deviceId; $('camera').append(o); });
     $('camera').hidden = l.length < 2;
   } catch (e) { if (meu === pedido) semCamera(e); }
 }
 function semCamera(e) {
-  const m = { NotAllowedError: 'A câmera foi bloqueada. Libere no cadeado, ao lado do endereço.', NotFoundError: 'Não achei câmera neste computador.', NotReadableError: 'Outro programa está usando a câmera.', Parou: 'A câmera foi desligada.' }[e.name] || 'Este endereço não deixa usar a câmera. Abra o arquivo no Chrome.';
-  A.modo = 'toque'; usarModo(); pintar(); recado('Vamos sem câmera, tocando nas placas.', m);
+  const m = { NotAllowedError: 'A câmera foi bloqueada. Libere no cadeado, ao lado do endereço.', NotFoundError: 'Não achei câmera neste computador.', NotReadableError: 'Outro programa está usando a câmera.', Parou: 'A câmera foi desligada.', Maos: 'O leitor de mãos só abre pelo link do jogo, com internet.' }[e.name] || 'Este endereço não deixa usar a câmera. Abra o arquivo no Chrome.';
+  ultimoCam = A.modo; A.modo = 'toque'; bits = bits.map(b => b || 0); usarModo(); pintar(); recado('Vamos sem câmera, tocando nas placas.', m);
 }
 function pararCamera() { pedido++; rodada++; if (fluxo) { const f = fluxo; fluxo = null; f.getTracks().forEach(t => t.stop()); } video.srcObject = null; $('camera').hidden = true; leitura = { completa: false, seq: '' }; }
 function usarModo() {
-  const cam = A.modo === 'camera'; $('cam').hidden = !cam; $('jogo').classList.toggle('comcam', cam);
+  const cam = comCam(); $('girar').hidden = A.modo !== 'mao'; $('cam').hidden = !cam; $('jogo').classList.toggle('comcam', cam);
   fileira = criarFileira(A.pessoas); if (cam) abrirCamera(); else pararCamera();
 }
 async function quadro() {
   requestAnimationFrame(quadro);
-  if (!fluxo || ocupado || video.readyState < 2 || !video.videoWidth || performance.now() - ultimoQuadro < 120) return;
+  if (!fluxo || ocupado || video.readyState < 2 || !video.videoWidth || performance.now() - ultimoQuadro < (A.modo === 'mao' ? 70 : 120)) return;
+  if (A.modo === 'mao') { ultimoQuadro = performance.now(); return lerMaos(ultimoQuadro); }
   ocupado = true; ultimoQuadro = performance.now(); const minha = rodada;
   try {
     const w = Math.min(1280, video.videoWidth), h = Math.round(w * video.videoHeight / video.videoWidth);
@@ -445,9 +458,78 @@ function marcar(w, h) {
 }
 requestAnimationFrame(quadro);
 
+/* ---------- mãos ---------- */
+let leitorMao = null, ultimoCam = A.modo === 'toque' ? 'camera' : A.modo;
+async function carregarMaos() {
+  const m = await import(new URL('maos/vision_bundle.mjs', document.baseURI).href);
+  const base = new URL('maos/', document.baseURI).href, w = await m.FilesetResolver.forVisionTasks(base + 'wasm');
+  leitorMao = await m.HandLandmarker.createFromOptions(w, { baseOptions: { modelAssetPath: base + 'hand_landmarker.task', delegate: 'CPU' }, runningMode: 'IMAGE', numHands: 2, minHandDetectionConfidence: .35, minHandPresenceConfidence: .35 });
+}
+// p = 21 pontos da mão em 3D. Devolve 1 (só o indicador esticado), 0 (mão fechada ou em O) ou null.
+function gesto(p) {
+  const d = (a, b) => Math.hypot(p[a].x - p[b].x, p[a].y - p[b].y, p[a].z - p[b].z), palma = d(0, 9);
+  const [ind, med, ane, min] = [5, 9, 13, 17].map(b => d(b, b + 3) / (d(b, b + 1) + d(b + 1, b + 2) + d(b + 2, b + 3)) > .88 && d(0, b + 3) > d(0, b + 1) * 1.1);
+  if (ind && !med && !ane && !min) return 1;
+  if (d(4, 8) < palma * .5) return 0;
+  const fechado = b => d(0, b + 3) < d(0, b + 1) * 1.05;
+  const polegar = d(4, 17) > palma * 1.15 && d(4, 5) > palma * .6; // joinha não vale
+  return !polegar && [5, 9, 13, 17].every(fechado) ? 0 : null;
+}
+const MARGEM = .04, casaEm = x => Math.max(0, Math.min(A.pessoas - 1, Math.floor((x - MARGEM) / (1 - 2 * MARGEM) * A.pessoas)));
+const SEGURAR = 550, ESQUECE = 600;
+// A mão fica pequena na imagem inteira. Por isso o jogo olha um recorte quadrado por vez:
+// segue as mãos que já viu e, de vez em quando, procura outra nas pontas.
+const corte = document.createElement('canvas'), cctx = corte.getContext('2d');
+let vistas = [], passo = 0;
+function olharCorte(fonte, w, h, centro) {
+  const lado = Math.min(w, h), x0 = Math.max(0, Math.min(w - lado, centro * w - lado / 2)), y0 = (h - lado) / 2;
+  if (corte.width !== 480) corte.width = corte.height = 480;
+  cctx.drawImage(fonte, x0, y0, lado, lado, 0, 0, 480, 480);
+  const r = leitorMao.detect(corte);
+  return r.landmarks.map((l, i) => ({ xy: l.map(q => [(x0 + q.x * lado) / w, (y0 + q.y * lado) / h]), g: gesto(r.worldLandmarks[i]) }));
+}
+function lerMaos(agora) {
+  vistas = vistas.filter(m => agora - m.visto < ESQUECE); passo++;
+  const centro = vistas.length && (vistas.length > 1 || passo % 3) ? vistas[passo % vistas.length].xy[9][0] : passo % 2 ? 0 : 1;
+  const novas = olharCorte(video, video.videoWidth, video.videoHeight, centro);
+  for (const m of novas) { m.visto = agora; vistas = vistas.filter(v => v.visto === agora || Math.abs(v.xy[9][0] - m.xy[9][0]) > .1); if (!vistas.some(v => Math.abs(v.xy[9][0] - m.xy[9][0]) < .04)) vistas.push(m); }
+  const pode = J && (J.fase === 'valendo' || J.fase === 'pronto' || (J.fase === 'treino' && !J.revelado));
+  const maos = vistas.map(m => { const xy = m.xy.map(q => [espelhar ? 1 - q[0] : q[0], q[1]]); return { xy, g: m.g, nova: m.visto === agora, casa: casaEm(xy[9][0]) }; });
+  for (const { casa, g, nova } of maos) {
+    if (!nova || !pode) continue; if (g === null) { delete segura[casa]; continue; }
+    let s = segura[casa]; if (!s || s.g !== g) s = segura[casa] = { g, desde: agora };
+    s.visto = agora;
+    if (agora - s.desde >= SEGURAR && bits[casa] !== g) { bits[casa] = g; mudou = agora; nota(g ? 620 : 380, 0, .07); pintarValores(); }
+  }
+  for (const c in segura) if (agora - segura[c].visto > ESQUECE) delete segura[c];
+  [...$('placas').children].forEach((b, i) => b.classList.toggle('foco', maos.some(m => m.casa === i)));
+  $('vejo').textContent = !maos.length ? 'Mostre a mão' : maos.map(m => m.g === null ? 'Faça 1 ou 0' : m.g ? 'Ligar: 1' : 'Desligar: 0').join(' e ');
+  marcarMaos(maos, agora);
+  if (J && J.fase === 'valendo' && !bits.includes(null) && agora - mudou > 1800 && !Object.entries(segura).some(([c, s]) => bits[c] !== s.g)) conferir(bits.join(''));
+}
+const OSSOS = [[0, 1, 2, 3, 4], [0, 5, 6, 7, 8], [5, 9, 10, 11, 12], [9, 13, 14, 15, 16], [13, 17, 18, 19, 20], [0, 17]];
+function marcarMaos(maos, agora) {
+  const w = 1280, h = Math.round(w * video.videoHeight / video.videoWidth), c = marcas.getContext('2d'), n = A.pessoas, l = w * (1 - 2 * MARGEM) / n;
+  if (marcas.width !== w || marcas.height !== h) { marcas.width = w; marcas.height = h; }
+  c.clearRect(0, 0, w, h); c.lineCap = c.lineJoin = 'round'; c.textAlign = 'center';
+  for (let i = 0; i < n; i++) {
+    const x = w * MARGEM + i * l + 4, lg = l - 8, topo = h * .13, alt = h * .85, b = bits[i], s = segura[i], aqui = maos.some(m => m.casa === i);
+    c.beginPath(); c.roundRect(x, topo, lg, alt, 22);
+    c.fillStyle = b === 1 ? 'rgba(255,255,255,.34)' : b === 0 ? 'rgba(12,14,29,.5)' : 'rgba(12,14,29,.12)'; c.fill();
+    if (s && s.g !== b) { c.save(); c.clip(); const k = Math.min(1, (agora - s.desde) / SEGURAR); c.fillStyle = 'rgba(255,203,31,.6)'; c.fillRect(x, topo + alt * (1 - k), lg, alt * k); c.restore(); }
+    c.lineWidth = aqui ? 9 : 3; c.strokeStyle = aqui ? '#ffcb1f' : 'rgba(255,255,255,.65)'; c.stroke();
+    if (A.ajuda || (J && (J.fase === 'fim' || J.revelado))) { c.font = '800 46px Numeros,sans-serif'; c.lineWidth = 10; c.strokeStyle = '#0c0e1d'; c.fillStyle = '#fff'; const v = 2 ** (n - 1 - i); c.strokeText(v, x + lg / 2, topo + alt - 26); c.fillText(v, x + lg / 2, topo + alt - 26); }
+  }
+  for (const m of maos) {
+    c.strokeStyle = m.g === null ? 'rgba(255,255,255,.8)' : '#ffcb1f'; c.lineWidth = 6;
+    for (const o of OSSOS) { c.beginPath(); for (const k of o) c.lineTo(m.xy[k][0] * w, m.xy[k][1] * h); c.stroke(); }
+  }
+}
+
 /* ---------- botões ---------- */
 $('principal').onclick = principal; $('pausa').onclick = pausar; $('desistir').onclick = () => acabou(false);
-$('trocar').onclick = () => { A.modo = A.modo === 'camera' ? 'toque' : 'camera'; salvar(); usarModo(); if (A.modo === 'toque') bits.fill(0); pintar(); };
+$('trocar').onclick = () => { if (comCam()) { ultimoCam = A.modo; A.modo = 'toque'; } else A.modo = ultimoCam; salvar(); limpar(); usarModo(); pintar(); };
+$('girar').onclick = () => { A.invertida = !A.invertida; salvar(); espelhar = !espelhar; video.classList.toggle('esp', espelhar); };
 $('camera').onchange = e => abrirCamera(e.target.value);
 $('som').onclick = () => { A.som = !A.som; salvar(); pintar(); };
 $('cheia').onclick = () => { try { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen().catch(() => {}); } catch (e) {} };
