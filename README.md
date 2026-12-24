@@ -4,7 +4,7 @@
 
 Jogo de sala de aula para ensinar números binários.
 
-O jogo sorteia um número. O grupo levanta placas de 0 e 1 e forma esse número em binário antes do tempo acabar. A câmera confere.
+O jogo sorteia um número. O grupo levanta placas de 0 e 1 e forma esse número em binário. A câmera confere. Acertou, já vem outro, até o tempo da vez acabar. Tudo anda sozinho: na tela só existe o botão **Parar**.
 
 ## Como usar
 

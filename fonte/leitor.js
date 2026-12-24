@@ -207,7 +207,7 @@ function criarLeitor() {
 }
 
 // Junta vários quadros: só entrega a fileira quando ela está completa e parada.
-function criarFileira(quantas, tempoParado = 1000) {
+function criarFileira(quantas) {
   let trilhas = [], desde = 0, ultima = '', ancora = [];
   return {
     zerar() { trilhas = []; desde = 0; ultima = ''; },
@@ -235,7 +235,7 @@ function criarFileira(quantas, tempoParado = 1000) {
       const completa = vis.length === quantas && vis.every(t => t.firme);
       const mexeu = ancora.length !== vis.length || vis.some((t, i) => Math.hypot(t.x - ancora[i][0], t.y - ancora[i][1]) > t.larg * .5);
       if (!completa || seq !== ultima || mexeu) { desde = agora; ultima = completa ? seq : ''; ancora = vis.map(t => [t.x, t.y]); }
-      return { vistas: vis, seq, completa, parada: completa && agora - desde >= tempoParado, progresso: completa ? Math.min(1, (agora - desde) / tempoParado) : 0 };
+      return { vistas: vis, seq, completa, ha: completa ? agora - desde : 0 }; // ha = há quanto tempo está parada, em ms
     }
   };
 }

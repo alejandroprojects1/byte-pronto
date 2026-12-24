@@ -23,7 +23,6 @@ button{cursor:pointer;border:0;background:none}
 .bt:active{transform:scale(.96)}
 .bt.forte{background:var(--preto);color:#fff;font-size:1.25em}
 .bt.forte:hover{background:#333}
-.bt:disabled{opacity:.5;cursor:default}
 
 /* placas da tela: 1 acende, 0 apaga */
 .placas{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:clamp(4px,.9vw,16px);width:100%}
@@ -232,7 +231,7 @@ legend{font-weight:700;margin-bottom:.45em;padding:0}
     <fieldset id="campoCasas"><legend id="legPessoas"></legend><div class="op" data-op="pessoas"></div></fieldset>
     <fieldset id="campoNivel"><legend>Números sorteados</legend><div class="op" data-op="nivel"></div></fieldset>
     <details><summary>Tempo, rodadas e ajuda</summary><div class="mais">
-      <fieldset><legend>Tempo, em segundos</legend><div class="op" data-op="tempo"></div></fieldset>
+      <fieldset><legend>Tempo de cada vez, em segundos</legend><div class="op" data-op="tempo"></div></fieldset>
       <fieldset><legend>Rodadas</legend><div class="op" data-op="rodadas"></div></fieldset>
       <label class="check"><input type="checkbox" id="ajuda"> Mostrar quanto vale cada casa</label>
     </div></details>
@@ -247,7 +246,6 @@ legend{font-weight:700;margin-bottom:.45em;padding:0}
       <select id="camera" aria-label="Escolher câmera" hidden></select>
       <button class="bt ic" id="som"></button>
       <button class="bt ic" id="cheia" aria-label="Tela cheia" title="Tela cheia"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
-      <button class="bt ic" id="sair"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     </div>
   </header>
   <section class="palco">
@@ -260,19 +258,14 @@ legend{font-weight:700;margin-bottom:.45em;padding:0}
   <div id="placas" class="placas num"></div>
   <footer class="pe">
     <div id="recado" role="status"></div>
-    <div class="acoes">
-      <button class="bt" id="errou">Não acertou</button>
-      <button class="bt" id="desistir">Mostrar resposta</button>
-      <button class="bt" id="pausa">Pausar</button>
-      <button class="bt forte" id="principal"></button>
-    </div>
+    <button class="bt forte" id="parar">Parar</button>
   </footer>
 </main>
 
 <main id="final" hidden>
   <h2 id="vencedor"></h2>
   <ol id="lista"></ol>
-  <div class="acoes"><button class="bt forte" id="deNovo">Jogar de novo</button><button class="bt" id="irRanking">Ver o ranking</button><button class="bt" id="voltar">Mudar os ajustes</button></div>
+  <div class="acoes"><button class="bt forte" id="continuar">Continuar o jogo</button><button class="bt forte" id="deNovo">Jogar de novo</button><button class="bt" id="irRanking">Ver o ranking</button><button class="bt" id="voltar">Mudar os ajustes</button></div>
 </main>
 
 <main id="ranking" hidden>
@@ -310,16 +303,16 @@ function pintarPlacas(el, n, s, valores) {
       if (!calmo && x.textContent) b.animate([{ transform: 'perspective(600px) rotateY(-90deg)' }, { transform: 'none' }], { duration: 260, easing: 'cubic-bezier(.2,.8,.3,1)' });
       x.textContent = bit; b.classList.toggle('um', bit === '1'); b.classList.toggle('vazia', !s[i]);
     }
-    y.textContent = v; y.hidden = !valores; 
+    if (y.textContent !== '' + v) y.textContent = v; if (y.hidden === !!valores) y.hidden = !valores;
   });
 }
+function pular() { [...$('placas').children].forEach((b, i) => calmo || b.animate([{ transform: 'none' }, { transform: 'translateY(-16%)' }, { transform: 'none' }], { duration: 380, delay: i * 35, easing: 'ease-in-out' })); }
 function festejar() {
-  [...$('placas').children].forEach((b, i) => calmo || b.animate([{ transform: 'none' }, { transform: 'translateY(-16%)' }, { transform: 'none' }], { duration: 460, delay: i * 55, easing: 'ease-in-out' }));
   if (calmo) return;
   const c = $('festa'), x = c.getContext('2d'), W = c.width = innerWidth, H = c.height = innerHeight, t0 = performance.now(), cor = CORES.map(k => k[0]).concat('#fff');
   const g = Array.from({ length: 90 }, (_, i) => ({ x: Math.random() * W, y: -Math.random() * H * .7 - 40, v: H * (.5 + Math.random() * .5), r: Math.random() * 6, w: Math.random() * 4 - 2, s: H * (.03 + Math.random() * .05), c: cor[i % cor.length], b: i & 1 }));
   (function cai() {
-    const t = (performance.now() - t0) / 1000; x.clearRect(0, 0, W, H); if (t > 3.6 || !J || J.fase !== 'fim') return x.clearRect(0, 0, W, H);
+    const t = (performance.now() - t0) / 1000; x.clearRect(0, 0, W, H); if (t > 3.6 || $('final').hidden) return x.clearRect(0, 0, W, H);
     for (const k of g) { x.save(); x.translate(k.x, k.y + k.v * t); x.rotate(k.r + k.w * t); x.strokeStyle = k.c; x.lineWidth = k.s * .34; x.beginPath(); k.b ? (x.moveTo(0, -k.s / 2), x.lineTo(0, k.s / 2)) : x.ellipse(0, 0, k.s * .32, k.s * .5, 0, 0, 7); x.stroke(); x.restore(); }
     requestAnimationFrame(cai);
   })();
@@ -329,6 +322,8 @@ function festejar() {
 let A = { modo: 'camera', pessoas: 8, nivel: 15, tempo: 90, rodadas: 3, grupos: 3, ajuda: true, som: true, nomes: [], tipo: 'grupo', estudantes: '', alvo: 'numero' };
 try { A = { ...A, ...JSON.parse(localStorage.getItem('bytePronto') || '{}') }; } catch (e) {}
 if (!['camera', 'mao'].includes(A.modo)) A.modo = 'camera';
+if (!Array.isArray(A.nomes)) A.nomes = [];
+A.estudantes = String(A.estudantes || '');
 const casas = () => A.alvo === 'letra' ? 8 : A.pessoas; // 1 letra = 1 byte = 8 casas
 const salvar = () => { try { localStorage.setItem('bytePronto', JSON.stringify(A)); } catch (e) {} };
 const LETRA_A = 65, LETRA_Z = 90, letraDe = n => n >= LETRA_A && n <= LETRA_Z ? String.fromCharCode(n) : '';
@@ -349,6 +344,8 @@ function opcoes() {
     nivel: niveis.map(n => [n, 'Até ' + Math.min(n, 2 ** casas() - 1)]), tempo: [30, 60, 90, 120].map(n => [n, n]),
     rodadas: [1, 2, 3, 5].map(n => [n, n]), grupos: [1, 2, 3, 4, 5, 6].map(n => [n, n])
   };
+  const padrao = { alvo: 'numero', tipo: 'grupo', pessoas: 8, tempo: 90, rodadas: 3, grupos: 3 };
+  for (const k in padrao) if (!t[k].some(([v]) => v === A[k])) A[k] = padrao[k];
   for (const el of document.querySelectorAll('[data-op]')) {
     const k = el.dataset.op, foco = el.contains(document.activeElement);
     el.innerHTML = t[k].map(([v, r]) => `<label><input type="radio" name="${k}" value="${v}" ${v === A[k] ? 'checked' : ''}><span>${r}</span></label>`).join('');
@@ -393,146 +390,167 @@ const sons = {
 };
 
 /* ---------- jogo ---------- */
-let J = null, bits = [];
+let J = null, bits = [], trava = null;
 const texto = n => n.toString(2).padStart(casas(), '0');
 const parcelas = n => texto(n).split('').map((b, i) => b === '1' ? 2 ** (casas() - 1 - i) : 0).filter(Boolean);
 const conta = n => n + ' = ' + (parcelas(n).join(' + ') || '0');
-const mostrar = t => { for (const k of ['inicio', 'ajustes', 'jogo', 'final', 'ranking']) $(k).hidden = k !== t; };
+const mostrar = t => { for (const k of ['inicio', 'ajustes', 'jogo', 'final', 'ranking']) $(k).hidden = k !== t; if (t !== 'jogo' && trava) { trava.release(); trava = null; } };
 function recado(t, menor = '') {
   $('recado').textContent = t; if (menor) { const s = document.createElement('small'); s.textContent = menor; $('recado').append(s); }
 }
 function comecar(treino) {
   const nomes = treino ? ['Treino'] : participantes();
-  J = { treino, nomes, tipo: individual() ? 'individual' : 'grupo', letra: A.alvo === 'letra', mostra: false, vez: 0, pontos: nomes.map(() => 0), fase: 'pronto', alvo: null, usados: [], resta: 0, conferida: '', revelado: false };
-  bits = Array(casas()).fill(0); $('placas').innerHTML = ''; mostrar('jogo'); usarModo(); proximaVez();
+  J = { treino, nomes, tipo: individual() ? 'individual' : 'grupo', letra: A.alvo === 'letra', mostra: false, vez: 0, pontos: nomes.map(() => 0), acertos: 0, fase: '', alvo: null, usados: [], resta: A.tempo, conferida: '', espera: 0, depois: null };
+  $('placas').innerHTML = ''; entrar();
 }
+function entrar() { bits = Array(casas()).fill(null); mostrar('jogo'); acordada(); usarModo(); J.treino ? treinar() : preparar(PREPARO); }
 const quem = () => J.vez % J.nomes.length, daVez = () => J.nomes[quem()], so = () => J.tipo === 'individual';
-function proximaVez() {
-  J.fase = J.treino ? 'treino' : 'pronto'; J.alvo = null; J.conferida = ''; J.revelado = J.mostra = false; J.resta = A.tempo;
-  limpar();
-  if (J.treino) recado('Formem um número e calculem o valor.', 'Depois, toquem em Revelar.');
-  else recado(`${daVez()}, ${so() ? 'é a sua vez!' : 'a vez é de vocês!'}`, A.modo === 'camera' ? `Peguem as placas e sorteiem ${J.letra ? 'a letra secreta' : 'o número'}.` : `Hora de sortear ${J.letra ? 'a letra secreta' : 'o número'}.`);
-  pintar();
+/* O jogo anda sozinho: preparo → sorteando → valendo → acerto → sorteando → … até o tempo da vez acabar.
+   O relógio só corre com a câmera aberta e a página à vista. */
+const PREPARO = 5, TROCA = 8, SEM_TEMPO = 4, PONTOS = 10;
+const esperar = (seg, depois) => { J.espera = seg; J.depois = depois; };
+function preparar(seg) {
+  J.fase = 'preparo'; J.alvo = null; J.mostra = false; limpar(); esperar(seg, sortear); pintar(); avisarPreparo();
+}
+function avisarPreparo() {
+  const s = Math.max(1, Math.ceil(J.espera)); if (J.aviso === s + '|' + !!fluxo) return; J.aviso = s + '|' + !!fluxo;
+  recado(`${daVez()}, ${so() ? 'é a sua vez!' : 'a vez é de vocês!'}`, !fluxo ? 'Esperando a câmera.' : `${A.modo === 'camera' ? 'Peguem as placas.' : 'Fique de frente para a câmera.'} Começa em ${s}.`);
+  if (fluxo && s <= 3) sons.tique();
 }
 // no modo mão, cada casa começa vazia (null) até alguém mostrar 0 ou 1
-function limpar() { bits.fill(A.modo === 'mao' ? null : 0); pos = 0; segura = { g: null, desde: 0 }; livre = bloqueio = confereEm = 0; }
-let giro, pos = 0, segura = { g: null, desde: 0 }, livre = 0, bloqueio = 0, confereEm = 0;
+function limpar() { bits.fill(null); pos = 0; livre = bloqueio = confereEm = 0; presa = segura.g; segura = { g: null, desde: 0 }; }
+let giro, pos = 0, segura = { g: null, desde: 0 }, presa = null, livre = 0, bloqueio = 0, confereEm = 0;
 function sortear() {
-  let n; const f = faixa();
-  if (J.usados.length > f[1] - f[0]) J.usados = [];
+  let n; const f = faixa(), ultimo = J.usados[J.usados.length - 1];
+  if (J.usados.length > f[1] - f[0]) J.usados = [ultimo]; // já saíram todos: recomeça sem repetir o último
   do n = aoAcaso(f); while (J.usados.includes(n));
-  J.usados.push(n); J.fase = 'sorteando'; recado('Sorteando…'); pintar();
+  J.usados.push(n); J.fase = 'sorteando'; J.alvo = null; J.mostra = false; limpar(); recado('Lá vem mais um!'); pintar();
   let k = 0; clearInterval(giro);
   giro = setInterval(() => {
-    if (++k < 15) { $('numero').textContent = aoAcaso(f); sons.gira(); return; }
-    clearInterval(giro); J.alvo = n; J.fase = 'valendo'; J.fim = performance.now() + A.tempo * 1000; fileira.zerar(); if (A.modo === 'mao') limpar();
-    recado('Valendo!', { camera: 'Fiquem parados com as placas para a câmera conferir.', mao: 'Mostre 1 ou 0 com a mão para a casa acesa.' }[A.modo]); pintar(); $('principal').blur();
-  }, 90);
+    if (++k < 7) { $('numero').textContent = aoAcaso(f); sons.gira(); return; }
+    clearInterval(giro); J.alvo = n; J.fase = 'valendo'; limpar();
+    J.conferida = leitura.completa ? leitura.seq : ''; // as placas da resposta anterior ainda estão no ar: não contam como erro
+    recado('Valendo!', A.modo === 'camera' ? 'Mostrem as placas. A câmera confere sozinha.' : 'Mostre 1 ou 0 com a mão para a casa acesa.'); pintar();
+  }, 70);
 }
 function conferir(seq) {
-  if (J.fase !== 'valendo' || seq === J.conferida) return;
-  J.conferida = seq; const v = parseInt(seq, 2), d = J.alvo - v;
-  if (!d) {
-    const s = Math.max(0, (J.fim - performance.now()) / 1000), p = 10 + Math.floor(s / 10);
-    J.resta = s; J.pontos[quem()] += p; guardar(p); J.fase = 'fim'; sons.certo();
-    if (J.letra) { J.fase = 'letra'; recado(`Byte certo! Que letra é o ${J.alvo}?`, J.alvo === LETRA_A ? 'Dica: é a primeira letra da tabela.' : `Dica: o A é ${LETRA_A}. Conte a partir dele.`); return pintar(); }
-    recado(`Certo! ${conta(J.alvo)}`, `Mais ${p} pontos para ${daVez()}.`); pintar(); festejar(); return;
-  }
-  sons.errado();
+  if (J.fase !== 'valendo') return;
+  const v = parseInt(seq, 2), d = J.alvo - v;
+  if (!d) return acertou();
+  if (seq === J.conferida) return;
+  J.conferida = seq; sons.errado();
   recado(d > 0 ? `${so() ? 'Você formou' : 'Vocês formaram'} ${v}. ${d === 1 ? 'Falta' : 'Faltam'} ${d}.` : `${so() ? 'Você formou' : 'Vocês formaram'} ${v}. Tem ${-d} a mais.`, A.modo === 'mao' ? 'Vamos de novo, casa por casa. Mão aberta mantém a casa.' : 'O tempo continua. Mudem as placas!');
-  if (A.modo === 'mao') { pos = 0; bloqueio = performance.now() + 2000; confereEm = 0; pintarValores(); }
+  if (A.modo === 'mao') { pos = 0; bloqueio = performance.now() + 1500; confereEm = 0; pintarValores(); }
 }
-// quem conduz a aula ouve a resposta e diz se acertaram a letra
-const PONTOS_LETRA = 5;
-function revelarLetra(ok) {
-  J.fase = 'fim'; J.mostra = true;
-  if (ok) { J.pontos[quem()] += PONTOS_LETRA; guardar(PONTOS_LETRA, true); sons.certo(); } else sons.gira();
-  recado(`${ok ? 'Isso! ' : ''}${J.alvo} é a letra ${letraDe(J.alvo)}`, `${conta(J.alvo)}. Em binário: ${texto(J.alvo)}${ok ? `. Mais ${PONTOS_LETRA} pontos.` : ''}`);
-  pintar(); if (ok) festejar();
+function acertou() {
+  J.pontos[quem()] += PONTOS; J.acertos++; guardar(PONTOS); J.fase = 'acerto'; sons.certo();
+  if (J.letra) {
+    recado(`Byte certo! Que letra é o ${J.alvo}?`, J.alvo === LETRA_A ? 'Dica: é a primeira letra da tabela.' : `Dica: o A é ${LETRA_A}. Conte a partir dele.`);
+    esperar(4, () => { J.mostra = true; recado(`${J.alvo} é a letra ${letraDe(J.alvo)}`, `${conta(J.alvo)}. Em binário: ${texto(J.alvo)}`); pintar(); pular(); esperar(2.5, seguir); });
+  } else { recado(`Certo! ${conta(J.alvo)}`, `Mais ${PONTOS} pontos.`); esperar(1.8, seguir); }
+  pintar(); pular();
 }
-function acabou(tempo) {
-  J.fase = 'fim'; guardar(0); if (tempo) { J.resta = 0; sons.tempo(); }
-  J.mostra = J.letra;
-  if (J.letra) recado(`${tempo ? 'O tempo acabou. ' : ''}Era a letra ${letraDe(J.alvo)}`, `${conta(J.alvo)}. Em binário: ${texto(J.alvo)}`);
-  else recado(`${tempo ? 'O tempo acabou. ' : ''}${conta(J.alvo)}`, `Em binário: ${texto(J.alvo)}`);
-  pintar();
+// com menos de 4 segundos não dá para formar outro número: a vez termina ali
+function seguir() { J.resta >= SEM_TEMPO ? sortear() : fimDaVez(''); }
+function acabou() {
+  guardar(0); J.mostra = J.letra; sons.tempo();
+  fimDaVez(J.letra ? `Era a letra ${letraDe(J.alvo)}. ` : '');
+}
+function fimDaVez(antes) {
+  const n = J.acertos, resposta = J.fase === 'valendo' ? `${antes}${conta(J.alvo)}. Em binário: ${texto(J.alvo)}` : '';
+  J.fase = 'fim'; J.resta = 0; J.acertos = 0;
+  recado(`Fim da vez! ${n || 'Nenhum'} ${n > 1 ? 'acertos' : 'acerto'}.`, resposta); esperar(resposta ? 5 : 3, avancar); pintar();
 }
 function avancar() {
-  J.vez++; if (J.vez >= J.nomes.length * A.rodadas) return placar(); proximaVez();
+  J.vez++; J.resta = A.tempo; if (J.vez >= J.nomes.length * A.rodadas) return placar(false); preparar(TROCA);
 }
-function placar() {
-  pararCamera(); clearInterval(giro); J.fase = 'placar'; mostrar('final');
+// parado = alguém tocou em Parar antes do fim: dá para continuar de onde estava
+function parar() {
+  if (J.treino) return ajustar();
+  if (J.fase === 'fim' || J.resta < SEM_TEMPO) { J.vez++; J.resta = A.tempo; J.acertos = 0; }
+  placar(J.vez < J.nomes.length * A.rodadas);
+}
+function placar(parado) {
+  pararCamera(); clearInterval(giro); J.fase = 'placar'; J.espera = 0; mostrar('final');
   const l = J.pontos.map((p, i) => ({ p, i, n: J.nomes[i] })).sort((a, b) => b.p - a.p), topo = l.filter(x => x.p === l[0].p);
-  $('vencedor').textContent = l.length === 1 ? `${l[0].p} pontos!` : !l[0].p ? 'Ninguém pontuou ainda' : topo.length > 1 ? 'Empate!' : `${l[0].n} venceu!`;
+  $('vencedor').textContent = l.length === 1 ? `${l[0].p} pontos!` : !l[0].p ? 'Ninguém pontuou ainda' : topo.length > 1 ? 'Empate!' : `${l[0].n} ${parado ? 'na frente' : 'venceu!'}`;
+  $('continuar').hidden = !parado; $('deNovo').classList.toggle('forte', !parado);
   $('lista').innerHTML = ''; colorir(BRANCO);
   // até 6 colunas: com muita gente, só quem pontuou mais; a lista completa fica no ranking
   (l.length > 6 ? l.slice(0, 6) : l.slice().sort((a, b) => a.i - b.i)).forEach(({ p, i, n }, k) => { const c = CORES[i % 6], li = document.createElement('li'), a = document.createElement('b'), b = document.createElement('span'); a.textContent = n; b.textContent = p; b.className = 'num'; li.style.cssText = `--h:${l[0].p ? p / l[0].p : 0};--c:${c[0]};--ct:${c[1]};animation-delay:${k * 90}ms`; li.append(b, a); $('lista').append(li); });
+  if (!parado && l[0].p) festejar();
 }
-function principal() {
-  if (J.fase === 'pronto') sortear();
-  else if (J.fase === 'pausa') pausar();
-  else if (J.fase === 'fim') avancar();
-  else if (J.fase === 'letra') revelarLetra(true);
-  else if (J.fase === 'treino') {
-    if (J.revelado) return proximaVez();
-    const s = A.modo === 'camera' ? leitura.completa && leitura.seq : !bits.includes(null) && bits.join('');
-    if (!s && A.modo === 'mao') return recado('Ainda há casas vazias.', 'Mostre 1 ou 0 em cada uma.');
-    if (!s) return recado(`Preciso ver as ${casas()} placas.`, 'Levantem as placas e fiquem parados.');
-    J.revelado = true; J.alvo = parseInt(s, 2); J.mostra = J.letra && !!letraDe(J.alvo); sons.certo();
-    if (J.letra) recado(J.mostra ? `${J.alvo} é a letra ${letraDe(J.alvo)}` : `${J.alvo} não é letra maiúscula`, J.mostra ? `${conta(J.alvo)}. Em binário: ${s}` : `As maiúsculas vão de ${LETRA_A} a ${LETRA_Z}.`);
-    else recado(conta(J.alvo), `Em binário: ${s}`);
-    pintar();
-  }
+/* treino: a turma forma um número qualquer, pensa um pouco e o jogo mostra quanto vale */
+function treinar() {
+  J.fase = 'treino'; J.alvo = null; J.mostra = false; J.espera = 0; limpar();
+  recado('Formem um número.', A.modo === 'camera' ? 'Levantem as placas e fiquem parados.' : 'Mostre 1 ou 0 com a mão para a casa acesa.'); pintar();
 }
-function pausar() {
-  if (J.fase === 'pausa' && !fluxo) return;
-  if (J.fase === 'valendo') { J.resta = Math.max(0, (J.fim - performance.now()) / 1000); J.fase = 'pausa'; recado('Jogo pausado.'); }
-  else if (J.fase === 'pausa') { J.fim = performance.now() + J.resta * 1000; J.fase = 'valendo'; J.conferida = ''; recado('Valendo!'); }
-  pintar();
+function pensar(seq) {
+  J.conferida = seq; J.alvo = null; J.mostra = false; J.fase = 'pensar'; J.formado = seq; recado('Quanto vale?', 'Calculem. A resposta já aparece.'); pintar();
+  esperar(5, () => {
+    const n = J.alvo = parseInt(seq, 2); J.mostra = J.letra && !!letraDe(n); J.fase = 'revelado'; sons.certo();
+    if (J.letra) recado(J.mostra ? `${n} é a letra ${letraDe(n)}` : `${n} não é letra maiúscula`, J.mostra ? `${conta(n)}. Em binário: ${seq}` : `As maiúsculas vão de ${LETRA_A} a ${LETRA_Z}.`);
+    else recado(conta(n), `Em binário: ${seq}`);
+    pintar(); if (A.modo === 'mao') esperar(5, treinar);
+  });
 }
 function pintar() {
-  if (J.fase === 'placar') return; // a câmera pode responder depois do fim do jogo
+  if (!J || J.fase === 'placar') return; // a câmera pode responder depois do fim do jogo
   const f = J.fase, g = quem(); colorir(CORES[g % 6]);
   $('grupo').textContent = J.nomes[g];
   $('info').textContent = J.treino ? 'Quanto vale?' : `Rodada ${Math.floor(J.vez / J.nomes.length) + 1} de ${A.rodadas}, ${J.pontos[g]} pontos`;
   if (f !== 'sorteando') { $('numero').textContent = J.alvo === null ? '?' : J.mostra ? letraDe(J.alvo) : J.alvo; $('numero').classList.toggle('letra', J.mostra); }
-  $('tempo').hidden = J.treino; relogio();
-  const t = { pronto: J.letra ? 'Sortear letra' : 'Sortear número', letra: 'Acertou a letra', sorteando: 'Sorteando…', pausa: 'Continuar', treino: J.revelado ? 'Outro número' : 'Revelar' };
-  $('principal').textContent = f === 'fim' ? (J.vez + 1 >= J.nomes.length * A.rodadas ? 'Ver o placar' : so() ? 'Próxima pessoa' : 'Próximo grupo') : t[f];
-  $('principal').hidden = f === 'valendo'; $('principal').disabled = f === 'sorteando' || (!fluxo && f !== 'fim' && f !== 'letra'); $('errou').hidden = f !== 'letra';
-  $('pausa').hidden = f !== 'valendo'; $('desistir').hidden = f !== 'valendo';
-  $('som').innerHTML = `<svg viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18.500V5.500L7.500 9.500z"/>${A.som ? '<path d="M15.500 9.200a4 4 0 0 1 0 5.600M18.300 6.500a8 8 0 0 1 0 11"/>' : '<path d="M16 9.500l5 5M21 9.500l-5 5"/>'}</svg>`;
+  $('tempo').hidden = J.treino; relogio(); pintarValores();
+}
+function pintarSom() {
+  $('som').innerHTML = `<svg viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/>${A.som ? '<path d="M15.5 9.2a4 4 0 0 1 0 5.6M18.3 6.5a8 8 0 0 1 0 11"/>' : '<path d="M16 9.5l5 5M21 9.5l-5 5"/>'}</svg>`;
   $('som').title = A.som ? 'Desligar som' : 'Ligar som'; $('som').setAttribute('aria-label', $('som').title);
-  $('sair').title = J.treino ? 'Sair do treino' : 'Encerrar o jogo'; $('sair').setAttribute('aria-label', $('sair').title);
-  pintarValores();
 }
 function pintarValores() {
-  const cam = A.modo === 'camera', fim = (J.fase === 'fim' || J.fase === 'letra' || J.revelado) && J.alvo !== null;
-  const s = fim ? texto(J.alvo) : cam ? (leitura.completa ? leitura.seq : '') : bits.map(b => b === null ? '' : '' + b);
+  const cam = A.modo === 'camera', fim = ['acerto', 'fim', 'revelado'].includes(J.fase) && J.alvo !== null;
+  const s = fim ? texto(J.alvo) : J.fase === 'pensar' ? J.formado : cam ? (leitura.completa ? leitura.seq : '') : bits.map(b => b === null ? '' : '' + b);
   pintarPlacas($('placas'), casas(), s, A.ajuda || fim);
   [...$('placas').children].forEach((b, i) => b.classList.toggle('foco', maoAtiva() && i === pos));
 }
 let ultimoSeg = -1;
 function relogio() {
-  if (!J || J.treino) return;
-  const s = J.fase === 'valendo' ? Math.max(0, (J.fim - performance.now()) / 1000) : J.resta, i = Math.ceil(s);
-  $('relogio').textContent = `${Math.floor(i / 60)}:${String(i % 60).padStart(2, '0')}`; $('tempo').style.setProperty('--f', s / A.tempo); $('tempo').classList.toggle('fim', i <= 10 && J.fase === 'valendo');
-  if (J.fase === 'valendo') { if (i !== ultimoSeg && i <= 10 && i > 0) sons.tique(); ultimoSeg = i; if (s <= 0) acabou(true); }
+  if (J.treino) return;
+  const s = J.resta, i = Math.ceil(s), t = `${Math.floor(i / 60)}:${String(i % 60).padStart(2, '0')}`;
+  if ($('relogio').textContent !== t) $('relogio').textContent = t;
+  $('tempo').style.setProperty('--f', s / A.tempo); $('tempo').classList.toggle('fim', i <= 10 && J.fase === 'valendo');
+  if (J.fase === 'valendo') { if (i !== ultimoSeg && i <= 10 && i > 0) sons.tique(); ultimoSeg = i; }
 }
-setInterval(relogio, 100);
+let antes = performance.now();
+setInterval(() => {
+  const agora = performance.now(), dt = Math.min(1, (agora - antes) / 1000); antes = agora;
+  if (!J || $('jogo').hidden || document.hidden) return;
+  if (J.fase === 'preparo') avisarPreparo();
+  if (!fluxo) return;
+  if (J.fase === 'valendo') { J.resta = Math.max(0, J.resta - dt); relogio(); if (!J.resta) acabou(); }
+  else if (J.espera > 0 && (J.espera -= dt) <= 0) { const f = J.depois; J.espera = 0; f(); }
+}, 100);
 
 /* ---------- câmera ---------- */
 let fluxo = null, fileira = criarFileira(8), leitura = { completa: false, seq: '' }, ocupado = false, ultimoQuadro = 0, espelhar = false, votosEsp = [], pedido = 0, rodada = 0;
 const video = $('video'), marcas = $('marcas'), tela = document.createElement('canvas'), tctx = tela.getContext('2d', { willReadFrequently: true });
 function cinza(rgba) { const g = new Uint8Array(rgba.length / 4); for (let i = 0, j = 0; i < g.length; i++, j += 4) g[i] = (rgba[j] * 77 + rgba[j + 1] * 150 + rgba[j + 2] * 29) >> 8; return g; }
+// lê um quadro do vídeo. Em segundo plano (Worker) quando dá, para a tela não travar
 let analisar;
 (function () {
-  let leitor; const local = (d, w, h) => Promise.resolve((leitor = leitor || criarLeitor()).ler(cinza(d), w, h));
+  let leitor;
+  const local = (w, h) => {
+    if (tela.width !== w || tela.height !== h) { tela.width = w; tela.height = h; }
+    tctx.setTransform(espelhar ? -1 : 1, 0, 0, 1, espelhar ? w : 0, 0); tctx.drawImage(video, 0, 0, w, h);
+    return (leitor = leitor || criarLeitor()).ler(cinza(tctx.getImageData(0, 0, w, h).data), w, h);
+  };
   try {
-    const cod = $('codigoLeitor').textContent + ';' + cinza + ';const L=criarLeitor();onmessage=e=>{const[d,w,h]=e.data;postMessage(L.ler(cinza(new Uint8ClampedArray(d)),w,h))}';
+    if (!self.OffscreenCanvas || !self.createImageBitmap) throw 0;
+    const cod = $('codigoLeitor').textContent + ';' + cinza + `;const L=criarLeitor();let c,x;onmessage=e=>{const[b,w,h,esp]=e.data;
+if(!c||c.width!==w||c.height!==h){c=new OffscreenCanvas(w,h);x=c.getContext('2d',{willReadFrequently:true})}
+x.setTransform(esp?-1:1,0,0,1,esp?w:0,0);x.drawImage(b,0,0,w,h);b.close();postMessage(L.ler(cinza(x.getImageData(0,0,w,h).data),w,h))}`;
     const w = new Worker(URL.createObjectURL(new Blob([cod], { type: 'text/javascript' }))); let fim, vivo = true;
     w.onmessage = e => fim && fim(e.data); w.onerror = () => { vivo = false; fim && fim([]); };
-    analisar = (d, l, a) => vivo ? new Promise(r => { fim = r; w.postMessage([d.buffer, l, a], [d.buffer]); }) : local(d, l, a);
+    analisar = async (l, a) => { if (!vivo) return local(l, a); const b = await createImageBitmap(video); return new Promise(r => { fim = r; w.postMessage([b, l, a, espelhar], [b]); }); };
   } catch (e) { analisar = local; }
 })();
 async function abrirCamera(id) {
@@ -541,9 +559,8 @@ async function abrirCamera(id) {
     if (!navigator.mediaDevices) throw { name: 'SemSuporte' };
     const f = await navigator.mediaDevices.getUserMedia({ audio: false, video: { width: { ideal: 1280 }, height: { ideal: 720 }, ...(id ? { deviceId: { exact: id } } : {}) } });
     if (meu !== pedido) return f.getTracks().forEach(t => t.stop());
-    if (A.modo === 'mao' && !leitorMao) { $('vejo').textContent = 'Carregando o leitor de mãos…'; try { await carregarMaos(); } catch (e) { f.getTracks().forEach(t => t.stop()); throw { name: 'Maos' }; } if (meu !== pedido) return f.getTracks().forEach(t => t.stop()); }
-    fluxo = f; video.srcObject = f; espelhar = false; votosEsp = []; video.classList.remove('esp');
-    espelhar = A.modo === 'mao'; video.classList.toggle('esp', espelhar); f.getVideoTracks()[0].onended = () => { if (fluxo === f) semCamera({ name: 'Parou' }); };
+    if (A.modo === 'mao' && !detectar) { $('vejo').textContent = 'Carregando o leitor de mãos…'; try { await carregarMaos(); } catch (e) { f.getTracks().forEach(t => t.stop()); throw { name: 'Maos' }; } if (meu !== pedido) return f.getTracks().forEach(t => t.stop()); }
+    fluxo = f; video.srcObject = f; votosEsp = []; espelhar = A.modo === 'mao'; video.classList.toggle('esp', espelhar); f.getVideoTracks()[0].onended = () => { if (fluxo === f) semCamera({ name: 'Parou' }); };
     const l = (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === 'videoinput');
     $('camera').innerHTML = ''; l.forEach((d, i) => { const o = new Option(d.label || 'Câmera ' + (i + 1), d.deviceId); o.selected = d.deviceId === f.getVideoTracks()[0].getSettings().deviceId; $('camera').append(o); });
     $('camera').hidden = l.length < 2; if (J) pintar();
@@ -551,35 +568,36 @@ async function abrirCamera(id) {
 }
 function semCamera(e) {
   const m = { NotAllowedError: 'A câmera foi bloqueada. Libere no cadeado, ao lado do endereço.', NotFoundError: 'Não achei câmera neste computador.', NotReadableError: 'Outro programa está usando a câmera.', Parou: 'A câmera foi desligada.', Maos: 'O modo Mãos só abre pelo link do jogo, com internet.' }[e.name] || 'Este navegador não liberou a câmera. Tente abrir no Chrome.';
-  pararCamera(); if (J && J.fase === 'valendo') pausar(); $('vejo').textContent = 'Sem câmera'; $('motivo').textContent = m; $('semCam').hidden = false; if (J) pintar();
+  pararCamera(); $('vejo').textContent = 'Sem câmera'; $('motivo').textContent = m; $('semCam').hidden = false; if (J) pintar();
 }
 function pararCamera() { pedido++; rodada++; if (fluxo) { const f = fluxo; fluxo = null; f.getTracks().forEach(t => t.stop()); } video.srcObject = null; $('camera').hidden = true; leitura = { completa: false, seq: '' }; }
 function usarModo() {
-  $('legenda').hidden = A.modo !== 'mao'; fileira = criarFileira(casas()); abrirCamera();
+  $('legenda').hidden = A.modo !== 'mao'; marcas.width = marcas.width; mao = clarao = null; fileira = criarFileira(casas()); abrirCamera();
 }
 async function quadro() {
   requestAnimationFrame(quadro);
-  if (!fluxo || ocupado || video.readyState < 2 || !video.videoWidth || performance.now() - ultimoQuadro < (A.modo === 'mao' ? 70 : 120)) return;
-  if (A.modo === 'mao') { ultimoQuadro = performance.now(); return lerMaos(ultimoQuadro); }
-  ocupado = true; ultimoQuadro = performance.now(); const minha = rodada;
+  if (!fluxo || ocupado || video.readyState < 2 || !video.videoWidth || performance.now() - ultimoQuadro < (A.modo === 'mao' ? 40 : 80)) return;
+  ocupado = true; ultimoQuadro = performance.now(); const minha = rodada, valido = () => minha === rodada && fluxo && J;
   try {
-    const w = Math.min(1280, video.videoWidth), h = Math.round(w * video.videoHeight / video.videoWidth);
-    if (tela.width !== w || tela.height !== h) { tela.width = w; tela.height = h; }
-    tctx.setTransform(espelhar ? -1 : 1, 0, 0, 1, espelhar ? w : 0, 0); tctx.drawImage(video, 0, 0, w, h);
-    const p = await analisar(tctx.getImageData(0, 0, w, h).data, w, h);
-    if (minha !== rodada || !fluxo) return;
+    if (A.modo === 'mao') return await lerMaos(valido);
+    const w = Math.min(1280, video.videoWidth), h = Math.round(w * video.videoHeight / video.videoWidth), p = await analisar(w, h);
+    if (!valido()) return;
     for (const x of p) if (x.bit && Math.abs(x.espelho) > .04) votosEsp.push(x.espelho > 0 ? 1 : 0);
     votosEsp = votosEsp.slice(-40);
     if (votosEsp.length >= 12 && votosEsp.reduce((a, b) => a + b, 0) / votosEsp.length > .9) {
       espelhar = !espelhar; votosEsp = []; video.classList.toggle('esp', espelhar); fileira.zerar(); leitura = { completa: false, seq: '' }; return; // câmera espelhada: desvira
     }
     leitura = fileira.quadro(p, performance.now()); marcar(w, h);
-    const n = leitura.vistas.length;
-    $('vejo').textContent = leitura.completa ? (leitura.parada ? 'Fileira lida' : 'Fiquem parados…') : `Vejo ${n} de ${casas()} placas`;
-    if (leitura.parada) conferir(leitura.seq);
+    const { completa, seq, ha } = leitura;
+    $('vejo').textContent = completa ? 'Fileira lida' : `Vejo ${leitura.vistas.length} de ${casas()} placas`;
+    // resposta certa vale logo; a errada só depois de um tempo, porque a turma ainda pode estar trocando as placas
+    if (completa && J.fase === 'valendo' && ha >= (parseInt(seq, 2) === J.alvo ? CERTA : ERRADA)) conferir(seq);
+    else if (completa && ha >= 1000 && (J.fase === 'treino' || (J.fase === 'revelado' && seq !== J.conferida))) pensar(seq);
     pintarValores();
+  } catch (e) { // um quadro ruim não pode parar o jogo
   } finally { ocupado = false; }
 }
+const CERTA = 500, ERRADA = 2500;
 function marcar(w, h) {
   if (marcas.width !== w || marcas.height !== h) { marcas.width = w; marcas.height = h; }
   const c = marcas.getContext('2d'); c.clearRect(0, 0, w, h); c.lineWidth = 7; c.strokeStyle = CORES[J.treino ? 3 : quem() % 6 === 3 ? 0 : 3][0]; c.lineJoin = 'round';
@@ -588,12 +606,21 @@ function marcar(w, h) {
 requestAnimationFrame(quadro);
 
 /* ---------- mãos ---------- */
-let leitorMao = null;
-async function carregarMaos() {
-  const m = await import(new URL('maos/vision_bundle.mjs', document.baseURI).href);
-  const base = new URL('maos/', document.baseURI).href, w = await m.FilesetResolver.forVisionTasks(base + 'wasm');
-  leitorMao = await m.HandLandmarker.createFromOptions(w, { baseOptions: { modelAssetPath: base + 'hand_landmarker.task', delegate: 'CPU' }, runningMode: 'IMAGE', numHands: 2, minHandDetectionConfidence: .35, minHandPresenceConfidence: .35 });
+let detectar = null, carga = null; // detectar(recorte) → [pontos na imagem, pontos em 3D]
+const OPCOES_MAO = { runningMode: 'IMAGE', numHands: 2, minHandDetectionConfidence: .35, minHandPresenceConfidence: .35 };
+async function criarMaos(base, opcoes) {
+  const m = await import(base + 'vision_bundle.mjs'), w = await m.FilesetResolver.forVisionTasks(base + 'wasm');
+  return m.HandLandmarker.createFromOptions(w, { ...opcoes, baseOptions: { modelAssetPath: base + 'hand_landmarker.task', delegate: 'CPU' } });
 }
+const carregarMaos = () => carga = carga || (async () => {
+  const base = new URL('maos/', document.baseURI).href;
+  try { // em segundo plano, para a tela não travar
+    const w = new Worker(URL.createObjectURL(new Blob([criarMaos + `;let L;onmessage=async e=>{const d=e.data;try{if(d.base){L=await criarMaos(d.base,d.opcoes);postMessage('ok')}else{const r=L.detect(d);d.close();postMessage([r.landmarks,r.worldLandmarks])}}catch(x){postMessage(d.base?'erro':[[],[]])}}`], { type: 'text/javascript' })));
+    const pedir = (m, t) => new Promise((ok, nao) => { w.onmessage = e => ok(e.data); w.onerror = nao; w.postMessage(m, t); });
+    if (await pedir({ base, opcoes: OPCOES_MAO }) !== 'ok') throw 0;
+    detectar = b => pedir(b, [b]);
+  } catch (e) { const l = await criarMaos(base, OPCOES_MAO); detectar = async b => { const r = l.detect(b); b.close(); return [r.landmarks, r.worldLandmarks]; }; }
+})().catch(e => { carga = null; throw e; });
 // p = 21 pontos da mão em 3D. Devolve 1 (só o indicador esticado), 0 (mão fechada ou em O), 'aberta' ou null.
 function gesto(p) {
   const d = (a, b) => Math.hypot(p[a].x - p[b].x, p[a].y - p[b].y, p[a].z - p[b].z), palma = d(0, 9);
@@ -605,35 +632,35 @@ function gesto(p) {
   const polegar = d(4, 17) > palma * 1.15 && d(4, 5) > palma * .6; // joinha não vale
   return !polegar && [5, 9, 13, 17].every(fechado) ? 0 : null;
 }
-const SEGURAR = 700, RESPIRO = 900, ESQUECE = 500;
-const maoAtiva = () => A.modo === 'mao' && J && pos < casas() && (J.fase === 'valendo' || (J.fase === 'treino' && !J.revelado));
+const SEGURAR = 600, RESPIRO = 700, ESQUECE = 500;
+const maoAtiva = () => A.modo === 'mao' && J && pos < casas() && (J.fase === 'valendo' || J.fase === 'treino');
 // A mão fica pequena na imagem inteira. Por isso o jogo olha um recorte quadrado por vez:
 // segue a mão que já viu ou procura de um lado e do outro.
-const corte = document.createElement('canvas'), cctx = corte.getContext('2d');
 let mao = null, passo = 0, semGesto = 0, clarao = null;
-function olharCorte(fonte, w, h, centro) {
-  const lado = Math.min(w, h), x0 = Math.max(0, Math.min(w - lado, centro * w - lado / 2)), y0 = (h - lado) / 2;
-  if (corte.width !== 480) corte.width = corte.height = 480;
-  cctx.drawImage(fonte, x0, y0, lado, lado, 0, 0, 480, 480);
-  const r = leitorMao.detect(corte);
-  return r.landmarks.map((l, i) => ({ xy: l.map(q => [(x0 + q.x * lado) / w, (y0 + q.y * lado) / h]), g: gesto(r.worldLandmarks[i]) }));
+async function olharCorte(w, h, centro) {
+  const lado = Math.min(w, h), x0 = Math.round(Math.max(0, Math.min(w - lado, centro * w - lado / 2))), y0 = Math.round((h - lado) / 2);
+  const [pontos, mundo] = await detectar(await createImageBitmap(video, x0, y0, lado, lado, { resizeWidth: 480, resizeHeight: 480 }));
+  return pontos.map((l, i) => ({ xy: l.map(q => [(x0 + q.x * lado) / w, (y0 + q.y * lado) / h]), g: gesto(mundo[i]) }));
 }
-function lerMaos(agora) {
-  if (mao && agora - mao.visto > ESQUECE) mao = null;
+async function lerMaos(valido) {
   const larga = m => Math.hypot(m.xy[0][0] - m.xy[9][0], m.xy[0][1] - m.xy[9][1]);
-  const achou = olharCorte(video, video.videoWidth, video.videoHeight, mao ? mao.xy[9][0] : [0, .5, 1][passo++ % 3]).sort((a, b) => larga(b) - larga(a))[0];
-  if (achou) mao = { ...achou, visto: agora };
+  const vistas = await olharCorte(video.videoWidth, video.videoHeight, mao ? mao.xy[9][0] : [0, .5, 1][passo++ % 3]);
+  if (!valido()) return;
+  const agora = performance.now(), achou = vistas.sort((a, b) => larga(b) - larga(a))[0];
+  if (achou) mao = { ...achou, visto: agora }; else if (mao && agora - mao.visto > ESQUECE) mao = null;
+  if (!mao || agora - mao.visto > 300) presa = null; // baixou a mão: pode repetir o gesto
   let k = 0; const ativa = maoAtiva();
   // mão aberta só vale quando a casa já tem número: mantém e segue
   const g = mao && (mao.g !== 'aberta' || (ativa && bits[pos] !== null)) ? mao.g : null;
-  if (g === null) { semGesto = semGesto || agora; if (agora - semGesto > 250) { segura = { g: null, desde: 0 }; livre = 0; } }
+  if (g === null) { semGesto = semGesto || agora; if (agora - semGesto > 250) { segura = { g: null, desde: 0 }; presa = null; livre = 0; } }
   else {
     semGesto = 0;
+    if (g !== presa) presa = null; // o gesto da resposta anterior não vale para o número novo
     if (g !== segura.g) { segura = { g, desde: agora }; livre = 0; }
-    if (ativa && agora >= bloqueio) k = Math.max(0, Math.min(1, (agora - Math.max(segura.desde, livre, bloqueio)) / SEGURAR));
+    if (ativa && presa === null && agora >= bloqueio) k = Math.max(0, Math.min(1, (agora - Math.max(segura.desde, livre, bloqueio)) / SEGURAR));
     if (k === 1 && achou) { anotar(g, agora); k = 0; }
   }
-  $('vejo').textContent = J.fase === 'valendo' || J.fase === 'treino' ? (maoAtiva() ? (A.ajuda ? `Casa do ${2 ** (casas() - 1 - pos)}: liga ou desliga?` : `Casa ${pos + 1} de ${casas()}: liga ou desliga?`) : 'Pronto!') : g === null ? 'Mostre a mão' : `Estou vendo: ${g === 1 ? '1' : '0'}`;
+  $('vejo').textContent = J.fase === 'valendo' || J.fase === 'treino' ? (maoAtiva() ? presa !== null ? 'Abaixe a mão e mostre de novo' : (A.ajuda ? `Casa do ${2 ** (casas() - 1 - pos)}: liga ou desliga?` : `Casa ${pos + 1} de ${casas()}: liga ou desliga?`) : 'Pronto!') : g === null ? 'Mostre a mão' : `Estou vendo: ${g === 1 ? '1' : '0'}`;
   marcarMao(k, g, agora);
   if (confereEm && agora > confereEm && J.fase === 'valendo') { confereEm = 0; J.conferida = ''; conferir(bits.join('')); }
 }
@@ -641,7 +668,7 @@ function anotar(g, agora) {
   if (g !== 'aberta') bits[pos] = g;
   nota(bits[pos] ? 620 : 380, 0, .1); clarao = { bit: bits[pos], quando: agora };
   pos++; livre = agora + RESPIRO; // quem segura o mesmo gesto tem um respiro antes da próxima casa
-  if (pos >= casas()) { const v = bits.indexOf(null); if (v >= 0) pos = v; else if (J.fase === 'valendo') confereEm = agora + 600; else recado('Quanto vale?', 'Calculem e toquem em Revelar.'); }
+  if (pos >= casas()) { const v = bits.indexOf(null); if (v >= 0) pos = v; else if (J.fase === 'valendo') confereEm = agora + 350; else return pensar(bits.join('')); }
   pintarValores();
 }
 const OSSOS = [[0, 1, 2, 3, 4], [0, 5, 6, 7, 8], [5, 9, 10, 11, 12], [9, 13, 14, 15, 16], [13, 17, 18, 19, 20], [0, 17]];
@@ -668,9 +695,9 @@ function marcarMao(k, g, agora) {
 let R = { grupo: {}, individual: {} };
 try { const v = JSON.parse(localStorage.getItem('byteProntoRanking') || '{}'); R = { grupo: v.grupo || {}, individual: v.individual || {} }; } catch (e) {}
 const salvarRanking = () => { try { localStorage.setItem('byteProntoRanking', JSON.stringify(R)); } catch (e) {} };
-function guardar(p, extra) {
+function guardar(p) {
   const c = '_' + daVez().toLowerCase(), x = R[J.tipo][c] = R[J.tipo][c] || { p: 0, a: 0, j: 0 };
-  x.n = daVez(); x.p += p; if (!extra) { x.j++; if (p) x.a++; } salvarRanking();
+  x.n = daVez(); x.p += p; x.j++; if (p) x.a++; salvarRanking();
 }
 let aba = 'grupo', certeza = false;
 function verRanking(t) {
@@ -692,23 +719,24 @@ $('abas').onchange = e => { aba = e.target.value; certeza = false; pintarRanking
 $('zerar').onclick = () => { if (certeza) { R[aba] = {}; salvarRanking(); } certeza = !certeza; pintarRanking(); };
 
 /* ---------- botões ---------- */
-$('principal').onclick = principal; $('pausa').onclick = pausar; $('desistir').onclick = () => acabou(false); $('errou').onclick = () => revelarLetra(false);
+$('parar').onclick = parar; $('continuar').onclick = () => { const r = J.resta; entrar(); J.resta = r; pintar(); };
 $('tentar').onclick = () => abrirCamera();
 $('camera').onchange = e => abrirCamera(e.target.value);
-$('som').onclick = () => { A.som = !A.som; salvar(); pintar(); };
+$('som').onclick = () => { A.som = !A.som; salvar(); pintarSom(); }; pintarSom();
 $('cheia').onclick = () => { try { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen().catch(() => {}); } catch (e) {} };
 const ICONES = {/*ICONES*/};
 for (const i of document.querySelectorAll('[data-ic]')) i.src = ICONES[i.dataset.ic];
 const inicio = () => { colorir(BRANCO); mostrar('inicio'); scrollTo(0, 0); };
 const ajustar = () => { pararCamera(); clearInterval(giro); J = null; colorir(BRANCO); opcoes(); mostrar('ajustes'); scrollTo(0, 0); };
-for (const c of document.querySelectorAll('[data-modo]')) c.onclick = () => { A.modo = c.dataset.modo; salvar(); ajustar(); };
+for (const c of document.querySelectorAll('[data-modo]')) c.onclick = () => { A.modo = c.dataset.modo; salvar(); ajustar(); if (A.modo === 'mao') carregarMaos().catch(() => {}); }; // já vai carregando o leitor
 $('voltarInicio').onclick = inicio;
-$('sair').onclick = () => J.treino ? ajustar() : placar();
 $('deNovo').onclick = () => comecar(false); $('voltar').onclick = ajustar;
 $('verRanking').onclick = () => verRanking(individual() ? 'individual' : 'grupo'); $('irRanking').onclick = () => verRanking(J.tipo); $('sairRanking').onclick = inicio;
-document.addEventListener('keydown', e => {
-  if ((e.key === ' ' || e.key === 'Enter') && J && J.fase !== 'letra' && !$('jogo').hidden && document.activeElement === document.body && !$('principal').hidden && !$('principal').disabled) { e.preventDefault(); principal(); }
-});
+// ligou a câmera na tomada: tenta de novo sozinho
+if (navigator.mediaDevices) navigator.mediaDevices.addEventListener('devicechange', () => { if (J && !$('jogo').hidden && !$('semCam').hidden) abrirCamera(); });
+// a tela não apaga no meio do jogo
+const acordada = () => { if (navigator.wakeLock && !document.hidden && !$('jogo').hidden) navigator.wakeLock.request('screen').then(l => { if (trava) trava.release(); trava = l; }).catch(() => {}); };
+document.addEventListener('visibilitychange', acordada);
 opcoes();
 </script>
 </body>
