@@ -110,12 +110,35 @@ legend{font-weight:700;margin-bottom:.45em;padding:0}
 
 /* placar */
 #final{height:100vh;height:100dvh;display:flex;flex-direction:column;gap:3vh;padding:clamp(16px,4vh,48px) clamp(16px,4vw,72px)}
-#final h2{font-family:"Numeros";font-weight:800;letter-spacing:-.02em;font-size:clamp(2.8rem,min(17vh,10vw),11rem);line-height:.9;overflow-wrap:anywhere}
+#final h2,#ranking h2{font-family:"Numeros";font-weight:800;letter-spacing:-.02em;font-size:clamp(2.8rem,min(17vh,10vw),11rem);line-height:.9;overflow-wrap:anywhere}
 #lista{list-style:none;padding:0;flex:1 1 0;min-height:0;display:flex;align-items:flex-end;gap:clamp(6px,1.4vw,24px)}
 #lista li{flex:1 1 0;min-width:0;height:calc(34% + 66%*var(--h));border-radius:var(--raio);background:var(--c);color:var(--ct);padding:clamp(8px,2vh,24px) clamp(8px,1.4vw,26px);display:flex;flex-direction:column;justify-content:space-between;overflow:hidden;animation:sobe .7s cubic-bezier(.2,.9,.3,1) both}
 @keyframes sobe{from{transform:translateY(110%)}}
 #lista .num{font-size:clamp(2.2rem,min(11vh,7vw),7rem)}
 #lista b{font-size:clamp(.9rem,2.8vh,1.7rem);line-height:1.15;overflow-wrap:anywhere}
+
+.lista-nomes span{display:block;font-weight:700;margin-bottom:.45em}
+#estudantes{width:100%;resize:vertical;border:0;border-radius:14px;background:var(--cinza);color:inherit;font:inherit;font-weight:600;padding:.6em .8em;min-height:5.6em}
+#estudantes::placeholder{color:#5b6075;opacity:1}
+#estudantes:focus-visible{outline:3px solid var(--bg);outline-offset:0}
+#semCam{position:absolute;inset:0;background:var(--preto);display:grid;place-content:center;justify-items:center;gap:1em;text-align:center;padding:1.5em}
+#motivo{font-size:1.2em;font-weight:700;max-width:26em}
+#semCam .bt{background:#fff;color:var(--preto)}
+#ranking{height:100vh;height:100dvh;display:flex;flex-direction:column;gap:3vh;padding:clamp(16px,4vh,48px) clamp(16px,4vw,72px)}
+.cab{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px}
+#ranking h2{font-size:clamp(2.8rem,min(13vh,9vw),8rem)}
+#abas{background:#23263d}
+#abas label:hover span{background:#343856}
+#abas input:checked+span{background:#fff;color:var(--preto)}
+#abas input:focus-visible+span{outline-color:#fff}
+#abas span{padding:.42em 1.2em}
+#tabela{list-style:none;padding:0;flex:1 1 0;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:8px}
+#tabela li{flex:none;display:grid;grid-template-columns:2.2em minmax(0,1fr) auto auto;align-items:center;gap:clamp(10px,2vw,32px);background:#1b1e33;color:#fff;border-radius:var(--raio);padding:clamp(8px,1.5vh,18px) clamp(14px,2vw,32px);font-size:clamp(1.05rem,3vh,1.9rem);font-weight:700}
+#tabela li.lider{background:#ffcb1f;color:var(--preto)}
+#tabela .n{overflow-wrap:anywhere}
+#tabela .num{font-size:1.7em}
+#tabela small{font-size:.65em;font-weight:500}
+#tabela .vazio{display:block;font-weight:500;text-align:center;padding:2em 1em}
 
 @media (max-width:820px){
  #inicio{grid-template-columns:minmax(0,1fr)}
@@ -127,7 +150,7 @@ legend{font-weight:700;margin-bottom:.45em;padding:0}
  #tempo,.comcam #tempo{font-size:min(13vh,17vw);width:auto;min-width:1.9em;text-align:center}
  .cam{justify-content:center}.tela{height:auto;width:100%;max-width:none;align-self:center;max-height:100%}
 }
-@media (max-width:520px){.topo{flex-wrap:wrap}#placas,.comcam #placas{height:18vh}#brinca .placa{height:92px}.dupla{grid-template-columns:1fr}.op{flex-wrap:wrap}}
+@media (max-width:520px){#tabela li{grid-template-columns:1.6em minmax(0,1fr) auto}#tabela small{grid-row:2;grid-column:2}.topo{flex-wrap:wrap}#placas,.comcam #placas{height:18vh}#brinca .placa{height:92px}.dupla{grid-template-columns:1fr}.op{flex-wrap:wrap}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -136,7 +159,7 @@ legend{font-weight:700;margin-bottom:.45em;padding:0}
 <main id="inicio">
   <div class="capa">
     <div><h1>Byte-<br>Pronto</h1>
-    <p>Sai um número. O grupo levanta placas de 0 e 1 e forma esse número em binário antes do tempo acabar.</p></div>
+    <p>Sai um número. Forme esse número em binário, com placas ou com as mãos, antes do tempo acabar.</p></div>
     <div class="brinca"><div id="brincaN" class="num" aria-live="polite"></div><div id="brinca" class="placas num"></div></div>
   </div>
   <form class="ajustes" id="form">
@@ -145,20 +168,21 @@ legend{font-weight:700;margin-bottom:.45em;padding:0}
       <fieldset><legend id="legPessoas"></legend><div class="op" data-op="pessoas"></div></fieldset>
       <fieldset><legend>Números sorteados</legend><div class="op" data-op="nivel"></div></fieldset>
       <fieldset><legend>Tempo, em segundos</legend><div class="op" data-op="tempo"></div></fieldset>
-      <fieldset><legend>Rodadas por grupo</legend><div class="op" data-op="rodadas"></div></fieldset>
+      <fieldset><legend>Rodadas</legend><div class="op" data-op="rodadas"></div></fieldset>
     </div>
-    <fieldset><legend>Grupos</legend><div class="op" data-op="grupos"></div><div id="nomes"></div></fieldset>
+    <fieldset id="quem"><legend>Quem joga</legend><div class="op" data-op="tipo"></div></fieldset>
+    <fieldset id="campoGrupos"><legend>Grupos</legend><div class="op" data-op="grupos"></div><div id="nomes"></div></fieldset>
+    <label id="campoNomes" class="lista-nomes" hidden><span>Estudantes, um nome por linha</span><textarea id="estudantes" rows="4" maxlength="1200" placeholder="Ana&#10;Bento&#10;Caio" spellcheck="false"></textarea></label>
     <label class="check"><input type="checkbox" id="ajuda"> Mostrar quanto vale cada posição</label>
-    <div class="acoes"><button class="bt forte" type="submit">Começar o jogo</button><button class="bt" type="button" id="treinar">Treinar sem tempo</button></div>
+    <div class="acoes"><button class="bt forte" type="submit">Começar o jogo</button><button class="bt" type="button" id="treinar">Treinar sem tempo</button><button class="bt" type="button" id="verRanking">Ranking</button></div>
   </form>
 </main>
 
-<main id="jogo" hidden>
+<main id="jogo" class="comcam" hidden>
   <header class="topo">
     <div class="vez"><b id="grupo"></b><span id="info"></span></div>
     <div class="icones">
       <select id="camera" aria-label="Escolher câmera" hidden></select>
-      <button class="bt" id="trocar"></button>
       <button class="bt ic" id="som"></button>
       <button class="bt ic" id="cheia" aria-label="Tela cheia" title="Tela cheia"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
       <button class="bt ic" id="sair"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
@@ -169,7 +193,7 @@ legend{font-weight:700;margin-bottom:.45em;padding:0}
       <div id="numero" class="num" aria-live="polite">?</div>
       <div id="tempo" class="num" role="timer"></div>
     </div>
-    <div class="cam" id="cam" hidden><div class="tela"><video id="video" autoplay playsinline muted></video><canvas id="marcas"></canvas><div id="vejo">Abrindo a câmera…</div><div id="legenda" hidden><span><b class="num">1</b> indicador para cima</span><span><b class="num">0</b> mão fechada ou em O</span></div></div></div>
+    <div class="cam" id="cam"><div class="tela"><video id="video" autoplay playsinline muted></video><canvas id="marcas"></canvas><div id="vejo">Abrindo a câmera…</div><div id="semCam" hidden><p id="motivo"></p><button class="bt" id="tentar">Tentar de novo</button></div><div id="legenda" hidden><span><b class="num">1</b> indicador para cima</span><span><b class="num">0</b> mão fechada ou em O</span></div></div></div>
   </section>
   <div id="placas" class="placas num"></div>
   <footer class="pe">
@@ -185,7 +209,13 @@ legend{font-weight:700;margin-bottom:.45em;padding:0}
 <main id="final" hidden>
   <h2 id="vencedor"></h2>
   <ol id="lista"></ol>
-  <div class="acoes"><button class="bt forte" id="deNovo" style="background:#fff;color:#0c0e1d">Jogar de novo</button><button class="bt" id="voltar">Mudar os ajustes</button></div>
+  <div class="acoes"><button class="bt forte" id="deNovo" style="background:#fff;color:#0c0e1d">Jogar de novo</button><button class="bt" id="irRanking">Ver o ranking</button><button class="bt" id="voltar">Mudar os ajustes</button></div>
+</main>
+
+<main id="ranking" hidden>
+  <div class="cab"><h2>Ranking</h2><div class="op" id="abas"></div></div>
+  <ol id="tabela" tabindex="0" aria-label="Classificação"></ol>
+  <div class="acoes"><button class="bt forte" id="sairRanking" style="background:#fff;color:#0c0e1d">Voltar</button><button class="bt" id="zerar"></button><span id="aviso">Fica salvo só neste navegador.</span></div>
 </main>
 <canvas id="festa" aria-hidden="true"></canvas>
 
@@ -233,16 +263,23 @@ function festejar() {
 }
 
 /* ---------- ajustes ---------- */
-let A = { modo: 'camera', pessoas: 8, nivel: 15, tempo: 90, rodadas: 3, grupos: 3, ajuda: true, som: true, nomes: [] };
+let A = { modo: 'camera', pessoas: 8, nivel: 15, tempo: 90, rodadas: 3, grupos: 3, ajuda: true, som: true, nomes: [], tipo: 'grupo', estudantes: '' };
 try { A = { ...A, ...JSON.parse(localStorage.getItem('bytePronto') || '{}') }; } catch (e) {}
+if (!['camera', 'mao'].includes(A.modo)) A.modo = 'camera';
 const salvar = () => { try { localStorage.setItem('bytePronto', JSON.stringify(A)); } catch (e) {} };
 const maximo = () => Math.min(A.nivel, 2 ** A.pessoas - 1);
-const nomeGrupo = i => (A.nomes[i] || '').trim() || 'Grupo ' + (i + 1);
+const individual = () => A.modo === 'mao' && A.tipo === 'individual'; // placas pedem um grupo inteiro
+// nomes de quem joga; se dois forem iguais, o segundo vira "Ana 2", para não misturar os pontos
+function participantes() {
+  const l = individual() ? A.estudantes.split('\n').map(n => n.trim().slice(0, 24)).filter(Boolean).slice(0, 45) : Array.from({ length: A.grupos }, (_, i) => (A.nomes[i] || '').trim() || 'Grupo ' + (i + 1));
+  const usados = new Set();
+  return l.map(n => { let m = n, k = 2; while (usados.has(m.toLowerCase())) m = `${n} ${k++}`; usados.add(m.toLowerCase()); return m; });
+}
 function opcoes() {
   const niveis = [15]; if (A.pessoas > 4) niveis.push(127); if (A.pessoas > 7) niveis.push(255);
   if (!niveis.includes(A.nivel)) A.nivel = niveis[niveis.length - 1];
   const t = {
-    modo: [['camera', 'Placas'], ['mao', 'Mãos'], ['toque', 'Toque']], pessoas: [4, 5, 6, 7, 8].map(n => [n, n]),
+    modo: [['camera', 'Placas'], ['mao', 'Mãos']], tipo: [['grupo', 'Grupos'], ['individual', 'Individual']], pessoas: [4, 5, 6, 7, 8].map(n => [n, n]),
     nivel: niveis.map(n => [n, 'Até ' + Math.min(n, 2 ** A.pessoas - 1)]), tempo: [30, 60, 90, 120].map(n => [n, n]),
     rodadas: [1, 2, 3, 5].map(n => [n, n]), grupos: [1, 2, 3, 4, 5, 6].map(n => [n, n])
   };
@@ -257,15 +294,20 @@ function opcoes() {
     n.oninput = () => { A.nomes[i] = n.value; salvar(); }; l.append(c, n); $('nomes').append(l);
   }
   $('ajuda').checked = A.ajuda;
-  $('dica').textContent = { camera: 'O grupo levanta as placas de papel e a câmera confere.', mao: 'O jogo acende uma casa por vez. Indicador para cima liga (1). Mão fechada ou em O desliga (0).', toque: 'Sem câmera. Toque nas placas da tela para virar.' }[A.modo];
+  $('dica').textContent = { camera: 'O grupo levanta as placas de papel e a câmera confere.', mao: 'O jogo acende uma casa por vez. Indicador para cima liga (1). Mão fechada ou em O desliga (0).' }[A.modo];
+  $('quem').hidden = A.modo !== 'mao'; $('campoGrupos').hidden = individual(); $('campoNomes').hidden = !individual(); $('estudantes').value = A.estudantes;
   $('legPessoas').textContent = A.modo === 'camera' ? 'Pessoas por grupo' : 'Quantidade de casas';
 }
-const comCam = () => A.modo !== 'toque';
 $('form').addEventListener('change', e => {
-  const k = e.target.name; if (k) { A[k] = k === 'modo' ? e.target.value : +e.target.value; opcoes(); }
+  const k = e.target.name; if (k) { A[k] = isNaN(e.target.value) ? e.target.value : +e.target.value; opcoes(); }
   A.ajuda = $('ajuda').checked; salvar();
 });
-$('form').onsubmit = e => { e.preventDefault(); comecar(false); };
+$('estudantes').oninput = () => { A.estudantes = $('estudantes').value; $('estudantes').setCustomValidity(''); salvar(); };
+$('form').onsubmit = e => {
+  e.preventDefault();
+  if (!participantes().length) { const c = $('estudantes'); c.setCustomValidity('Escreva pelo menos um nome.'); return c.reportValidity(); }
+  comecar(false);
+};
 $('treinar').onclick = () => comecar(true);
 
 /* ---------- som ---------- */
@@ -289,19 +331,21 @@ let J = null, bits = [];
 const texto = n => n.toString(2).padStart(A.pessoas, '0');
 const parcelas = n => texto(n).split('').map((b, i) => b === '1' ? 2 ** (A.pessoas - 1 - i) : 0).filter(Boolean);
 const conta = n => n + ' = ' + (parcelas(n).join(' + ') || '0');
-const mostrar = t => { for (const k of ['inicio', 'jogo', 'final']) $(k).hidden = k !== t; };
+const mostrar = t => { for (const k of ['inicio', 'jogo', 'final', 'ranking']) $(k).hidden = k !== t; };
 function recado(t, menor = '') {
   $('recado').textContent = t; if (menor) { const s = document.createElement('small'); s.textContent = menor; $('recado').append(s); }
 }
 function comecar(treino) {
-  J = { treino, vez: 0, pontos: Array(A.grupos).fill(0), fase: 'pronto', alvo: null, usados: [], resta: 0, conferida: '', revelado: false };
-  bits = Array(A.pessoas).fill(0); mostrar('jogo'); usarModo(); proximaVez();
+  const nomes = treino ? ['Treino'] : participantes();
+  J = { treino, nomes, tipo: individual() ? 'individual' : 'grupo', vez: 0, pontos: nomes.map(() => 0), fase: 'pronto', alvo: null, usados: [], resta: 0, conferida: '', revelado: false };
+  bits = Array(A.pessoas).fill(0); $('placas').innerHTML = ''; mostrar('jogo'); usarModo(); proximaVez();
 }
+const quem = () => J.vez % J.nomes.length, daVez = () => J.nomes[quem()], so = () => J.tipo === 'individual';
 function proximaVez() {
   J.fase = J.treino ? 'treino' : 'pronto'; J.alvo = null; J.conferida = ''; J.revelado = false; J.resta = A.tempo;
   limpar();
   if (J.treino) recado('Formem um número e calculem o valor.', 'Depois, toquem em Revelar.');
-  else recado(`${nomeGrupo(J.vez % A.grupos)}, a vez é de vocês!`, A.modo === 'camera' ? 'Peguem as placas e sorteiem o número.' : 'Sorteiem o número.');
+  else recado(`${daVez()}, ${so() ? 'é a sua vez!' : 'a vez é de vocês!'}`, A.modo === 'camera' ? 'Peguem as placas e sorteiem o número.' : 'Hora de sortear o número.');
   pintar();
 }
 // no modo mão, cada casa começa vazia (null) até alguém mostrar 0 ou 1
@@ -316,7 +360,7 @@ function sortear() {
   giro = setInterval(() => {
     if (++k < 15) { $('numero').textContent = 1 + Math.floor(Math.random() * max); sons.gira(); return; }
     clearInterval(giro); J.alvo = n; J.fase = 'valendo'; J.fim = performance.now() + A.tempo * 1000; fileira.zerar(); if (A.modo === 'mao') limpar();
-    recado('Valendo!', { camera: 'Fiquem parados com as placas para a câmera conferir.', mao: 'Mostre 1 ou 0 com a mão para a casa acesa.', toque: 'Toquem nas placas para virar.' }[A.modo]); pintar(); $('principal').blur();
+    recado('Valendo!', { camera: 'Fiquem parados com as placas para a câmera conferir.', mao: 'Mostre 1 ou 0 com a mão para a casa acesa.' }[A.modo]); pintar(); $('principal').blur();
   }, 90);
 }
 function conferir(seq) {
@@ -324,30 +368,30 @@ function conferir(seq) {
   J.conferida = seq; const v = parseInt(seq, 2), d = J.alvo - v;
   if (!d) {
     const s = Math.max(0, (J.fim - performance.now()) / 1000), p = 10 + Math.floor(s / 10);
-    J.resta = s; J.pontos[J.vez % A.grupos] += p; J.fase = 'fim'; sons.certo();
-    recado(`Certo! ${conta(J.alvo)}`, `Mais ${p} pontos para ${nomeGrupo(J.vez % A.grupos)}.`); pintar(); festejar(); return;
+    J.resta = s; J.pontos[quem()] += p; guardar(p); J.fase = 'fim'; sons.certo();
+    recado(`Certo! ${conta(J.alvo)}`, `Mais ${p} pontos para ${daVez()}.`); pintar(); festejar(); return;
   }
   sons.errado();
-  recado(d > 0 ? `Vocês formaram ${v}. ${d === 1 ? 'Falta' : 'Faltam'} ${d}.` : `Vocês formaram ${v}. Tem ${-d} a mais.`, A.modo === 'mao' ? 'Vamos de novo, casa por casa. Mão aberta mantém a casa.' : 'O tempo continua. Mudem as placas!');
+  recado(d > 0 ? `${so() ? 'Você formou' : 'Vocês formaram'} ${v}. ${d === 1 ? 'Falta' : 'Faltam'} ${d}.` : `${so() ? 'Você formou' : 'Vocês formaram'} ${v}. Tem ${-d} a mais.`, A.modo === 'mao' ? 'Vamos de novo, casa por casa. Mão aberta mantém a casa.' : 'O tempo continua. Mudem as placas!');
   if (A.modo === 'mao') { pos = 0; bloqueio = performance.now() + 2000; confereEm = 0; pintarValores(); }
 }
 function acabou(tempo) {
-  J.fase = 'fim'; if (tempo) { J.resta = 0; sons.tempo(); }
+  J.fase = 'fim'; guardar(0); if (tempo) { J.resta = 0; sons.tempo(); }
   recado(`${tempo ? 'O tempo acabou. ' : ''}${conta(J.alvo)}`, `Em binário: ${texto(J.alvo)}`); pintar();
 }
 function avancar() {
-  J.vez++; if (J.vez >= A.grupos * A.rodadas) return placar(); proximaVez();
+  J.vez++; if (J.vez >= J.nomes.length * A.rodadas) return placar(); proximaVez();
 }
 function placar() {
   pararCamera(); clearInterval(giro); J.fase = 'placar'; mostrar('final');
-  const l = J.pontos.map((p, i) => ({ p, n: nomeGrupo(i) })).sort((a, b) => b.p - a.p), topo = l.filter(x => x.p === l[0].p);
+  const l = J.pontos.map((p, i) => ({ p, i, n: J.nomes[i] })).sort((a, b) => b.p - a.p), topo = l.filter(x => x.p === l[0].p);
   $('vencedor').textContent = l.length === 1 ? `${l[0].p} pontos!` : !l[0].p ? 'Ninguém pontuou ainda' : topo.length > 1 ? 'Empate!' : `${l[0].n} venceu!`;
   $('lista').innerHTML = ''; colorir(['#0c0e1d', '#ffffff']);
-  J.pontos.forEach((p, i) => { const li = document.createElement('li'), a = document.createElement('b'), b = document.createElement('span'); a.textContent = nomeGrupo(i); b.textContent = p; b.className = 'num'; li.style.cssText = `--h:${l[0].p ? p / l[0].p : 0};--c:${CORES[i][0]};--ct:${CORES[i][1]};animation-delay:${i * 90}ms`; li.append(b, a); $('lista').append(li); });
+  // até 6 colunas: com muita gente, só quem pontuou mais; a lista completa fica no ranking
+  (l.length > 6 ? l.slice(0, 6) : l.slice().sort((a, b) => a.i - b.i)).forEach(({ p, i, n }, k) => { const c = CORES[i % 6], li = document.createElement('li'), a = document.createElement('b'), b = document.createElement('span'); a.textContent = n; b.textContent = p; b.className = 'num'; li.style.cssText = `--h:${l[0].p ? p / l[0].p : 0};--c:${c[0]};--ct:${c[1]};animation-delay:${k * 90}ms`; li.append(b, a); $('lista').append(li); });
 }
 function principal() {
   if (J.fase === 'pronto') sortear();
-  else if (J.fase === 'valendo' && A.modo !== 'camera') { if (bits.includes(null)) return recado('Ainda há casas vazias.', 'Mostre 1 ou 0 em cada uma.'); J.conferida = ''; conferir(bits.join('')); }
   else if (J.fase === 'pausa') pausar();
   else if (J.fase === 'fim') avancar();
   else if (J.fase === 'treino') {
@@ -359,21 +403,21 @@ function principal() {
   }
 }
 function pausar() {
+  if (J.fase === 'pausa' && !fluxo) return;
   if (J.fase === 'valendo') { J.resta = Math.max(0, (J.fim - performance.now()) / 1000); J.fase = 'pausa'; recado('Jogo pausado.'); }
   else if (J.fase === 'pausa') { J.fim = performance.now() + J.resta * 1000; J.fase = 'valendo'; J.conferida = ''; recado('Valendo!'); }
   pintar();
 }
 function pintar() {
-  const f = J.fase, cam = A.modo === 'camera', g = J.vez % A.grupos; colorir(CORES[J.treino ? 0 : g]);
-  $('grupo').textContent = J.treino ? 'Treino' : nomeGrupo(g);
-  $('info').textContent = J.treino ? 'Quanto vale?' : `Rodada ${Math.floor(J.vez / A.grupos) + 1} de ${A.rodadas}, ${J.pontos[g]} pontos`;
+  const f = J.fase, g = quem(); colorir(CORES[g % 6]);
+  $('grupo').textContent = J.nomes[g];
+  $('info').textContent = J.treino ? 'Quanto vale?' : `Rodada ${Math.floor(J.vez / J.nomes.length) + 1} de ${A.rodadas}, ${J.pontos[g]} pontos`;
   if (f !== 'sorteando') $('numero').textContent = J.alvo === null ? '?' : J.alvo;
   $('tempo').hidden = J.treino; relogio();
-  const t = { pronto: 'Sortear número', sorteando: 'Sorteando…', valendo: 'Conferir', pausa: 'Continuar', treino: J.revelado ? 'Outro número' : 'Revelar' };
-  $('principal').textContent = f === 'fim' ? (J.vez + 1 >= A.grupos * A.rodadas ? 'Ver o placar' : 'Próximo grupo') : t[f];
-  $('principal').hidden = f === 'valendo' && cam; $('principal').disabled = f === 'sorteando';
+  const t = { pronto: 'Sortear número', sorteando: 'Sorteando…', pausa: 'Continuar', treino: J.revelado ? 'Outro número' : 'Revelar' };
+  $('principal').textContent = f === 'fim' ? (J.vez + 1 >= J.nomes.length * A.rodadas ? 'Ver o placar' : so() ? 'Próxima pessoa' : 'Próximo grupo') : t[f];
+  $('principal').hidden = f === 'valendo'; $('principal').disabled = f === 'sorteando' || (!fluxo && f !== 'fim');
   $('pausa').hidden = f !== 'valendo'; $('desistir').hidden = f !== 'valendo';
-  $('trocar').textContent = comCam() ? 'Sem câmera' : 'Usar câmera'; $('trocar').hidden = f === 'sorteando';
   $('som').innerHTML = `<svg viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18.500V5.500L7.500 9.500z"/>${A.som ? '<path d="M15.500 9.200a4 4 0 0 1 0 5.600M18.300 6.500a8 8 0 0 1 0 11"/>' : '<path d="M16 9.500l5 5M21 9.500l-5 5"/>'}</svg>`;
   $('som').title = A.som ? 'Desligar som' : 'Ligar som'; $('som').setAttribute('aria-label', $('som').title);
   $('sair').title = J.treino ? 'Sair do treino' : 'Encerrar o jogo'; $('sair').setAttribute('aria-label', $('sair').title);
@@ -382,8 +426,7 @@ function pintar() {
 function pintarValores() {
   const cam = A.modo === 'camera', fim = (J.fase === 'fim' || J.revelado) && J.alvo !== null;
   const s = fim ? texto(J.alvo) : cam ? (leitura.completa ? leitura.seq : '') : bits.map(b => b === null ? '' : '' + b);
-  const pode = !cam && (J.fase === 'valendo' || (J.fase === 'pronto' && A.modo === 'toque') || (J.fase === 'treino' && !J.revelado));
-  pintarPlacas($('placas'), A.pessoas, s, A.ajuda || fim, pode && (i => { if (A.modo === 'mao') { pos = i; confereEm = 0; } else { bits[i] ^= 1; nota(bits[i] ? 620 : 380, 0, .05); } pintarValores(); }));
+  pintarPlacas($('placas'), A.pessoas, s, A.ajuda || fim);
   [...$('placas').children].forEach((b, i) => b.classList.toggle('foco', maoAtiva() && i === pos));
 }
 let ultimoSeg = -1;
@@ -410,7 +453,7 @@ let analisar;
   } catch (e) { analisar = local; }
 })();
 async function abrirCamera(id) {
-  pararCamera(); const meu = ++pedido; $('vejo').textContent = 'Abrindo a câmera…';
+  pararCamera(); $('semCam').hidden = true; if (J) pintar(); const meu = ++pedido; $('vejo').textContent = 'Abrindo a câmera…';
   try {
     if (!navigator.mediaDevices) throw { name: 'SemSuporte' };
     const f = await navigator.mediaDevices.getUserMedia({ audio: false, video: { width: { ideal: 1280 }, height: { ideal: 720 }, ...(id ? { deviceId: { exact: id } } : {}) } });
@@ -420,17 +463,16 @@ async function abrirCamera(id) {
     espelhar = A.modo === 'mao'; video.classList.toggle('esp', espelhar); f.getVideoTracks()[0].onended = () => { if (fluxo === f) semCamera({ name: 'Parou' }); };
     const l = (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === 'videoinput');
     $('camera').innerHTML = ''; l.forEach((d, i) => { const o = new Option(d.label || 'Câmera ' + (i + 1), d.deviceId); o.selected = d.deviceId === f.getVideoTracks()[0].getSettings().deviceId; $('camera').append(o); });
-    $('camera').hidden = l.length < 2;
+    $('camera').hidden = l.length < 2; if (J) pintar();
   } catch (e) { if (meu === pedido) semCamera(e); }
 }
 function semCamera(e) {
-  const m = { NotAllowedError: 'A câmera foi bloqueada. Libere no cadeado, ao lado do endereço.', NotFoundError: 'Não achei câmera neste computador.', NotReadableError: 'Outro programa está usando a câmera.', Parou: 'A câmera foi desligada.', Maos: 'O leitor de mãos só abre pelo link do jogo, com internet.' }[e.name] || 'Este endereço não deixa usar a câmera. Abra o arquivo no Chrome.';
-  ultimoCam = A.modo; A.modo = 'toque'; bits = bits.map(b => b || 0); usarModo(); pintar(); recado('Vamos sem câmera, tocando nas placas.', m);
+  const m = { NotAllowedError: 'A câmera foi bloqueada. Libere no cadeado, ao lado do endereço.', NotFoundError: 'Não achei câmera neste computador.', NotReadableError: 'Outro programa está usando a câmera.', Parou: 'A câmera foi desligada.', Maos: 'O modo Mãos só abre pelo link do jogo, com internet.' }[e.name] || 'Este navegador não liberou a câmera. Tente abrir no Chrome.';
+  pararCamera(); if (J && J.fase === 'valendo') pausar(); $('vejo').textContent = 'Sem câmera'; $('motivo').textContent = m; $('semCam').hidden = false; if (J) pintar();
 }
 function pararCamera() { pedido++; rodada++; if (fluxo) { const f = fluxo; fluxo = null; f.getTracks().forEach(t => t.stop()); } video.srcObject = null; $('camera').hidden = true; leitura = { completa: false, seq: '' }; }
 function usarModo() {
-  const cam = comCam(); $('legenda').hidden = A.modo !== 'mao'; $('cam').hidden = !cam; $('jogo').classList.toggle('comcam', cam);
-  fileira = criarFileira(A.pessoas); if (cam) abrirCamera(); else pararCamera();
+  $('legenda').hidden = A.modo !== 'mao'; fileira = criarFileira(A.pessoas); abrirCamera();
 }
 async function quadro() {
   requestAnimationFrame(quadro);
@@ -457,13 +499,13 @@ async function quadro() {
 }
 function marcar(w, h) {
   if (marcas.width !== w || marcas.height !== h) { marcas.width = w; marcas.height = h; }
-  const c = marcas.getContext('2d'); c.clearRect(0, 0, w, h); c.lineWidth = 7; c.strokeStyle = CORES[J.treino ? 3 : J.vez % A.grupos === 3 ? 0 : 3][0]; c.lineJoin = 'round';
+  const c = marcas.getContext('2d'); c.clearRect(0, 0, w, h); c.lineWidth = 7; c.strokeStyle = CORES[J.treino ? 3 : quem() % 6 === 3 ? 0 : 3][0]; c.lineJoin = 'round';
   for (const t of leitura.vistas) { if (performance.now() - t.visto > 400) continue; c.beginPath(); for (let k = 0; k < 8; k += 2) c.lineTo(t.cantos[k], t.cantos[k + 1]); c.closePath(); c.stroke(); }
 }
 requestAnimationFrame(quadro);
 
 /* ---------- mãos ---------- */
-let leitorMao = null, ultimoCam = A.modo === 'toque' ? 'camera' : A.modo;
+let leitorMao = null;
 async function carregarMaos() {
   const m = await import(new URL('maos/vision_bundle.mjs', document.baseURI).href);
   const base = new URL('maos/', document.baseURI).href, w = await m.FilesetResolver.forVisionTasks(base + 'wasm');
@@ -538,15 +580,44 @@ function marcarMao(k, g, agora) {
   if (t < 1) { c.globalAlpha = 1 - t * t; c.font = `800 ${h * .62}px Numeros,sans-serif`; c.lineWidth = 26; c.strokeStyle = '#0c0e1d'; c.fillStyle = '#fff'; c.strokeText(clarao.bit, w / 2, h / 2); c.fillText(clarao.bit, w / 2, h / 2); c.globalAlpha = 1; }
 }
 
+/* ---------- ranking ---------- */
+// soma os pontos de todas as partidas, só neste navegador: { grupo: {chave: {n, p, a, j}}, individual: {...} }
+let R = { grupo: {}, individual: {} };
+try { const v = JSON.parse(localStorage.getItem('byteProntoRanking') || '{}'); R = { grupo: v.grupo || {}, individual: v.individual || {} }; } catch (e) {}
+const salvarRanking = () => { try { localStorage.setItem('byteProntoRanking', JSON.stringify(R)); } catch (e) {} };
+function guardar(p) {
+  const c = '_' + daVez().toLowerCase(), x = R[J.tipo][c] = R[J.tipo][c] || { p: 0, a: 0, j: 0 };
+  x.n = daVez(); x.p += p; x.j++; if (p) x.a++; salvarRanking();
+}
+let aba = 'grupo', certeza = false;
+function verRanking(t) {
+  aba = t; certeza = false; colorir(['#0c0e1d', '#ffffff']); mostrar('ranking');
+  $('abas').innerHTML = [['individual', 'Individual'], ['grupo', 'Grupos']].map(([v, r]) => `<label><input type="radio" name="aba" value="${v}" ${v === aba ? 'checked' : ''}><span>${r}</span></label>`).join('');
+  pintarRanking();
+}
+function pintarRanking() {
+  const l = Object.values(R[aba]).sort((a, b) => b.p - a.p || b.a - a.a || a.j - b.j || a.n.localeCompare(b.n)), el = $('tabela'); el.innerHTML = ''; el.scrollTop = 0;
+  if (!l.length) { const li = document.createElement('li'); li.className = 'vazio'; li.textContent = aba === 'grupo' ? 'Nenhum grupo jogou ainda.' : 'Ninguém jogou ainda. Escolha Mãos e depois Individual.'; el.append(li); }
+  l.forEach(x => {
+    const li = document.createElement('li'), lugar = 1 + l.filter(y => y.p > x.p).length; if (lugar === 1 && x.p) li.className = 'lider';
+    for (const [t, c, tag] of [[lugar + 'º', '', 'span'], [x.n, 'n', 'span'], [`${x.a} de ${x.j} ${x.j === 1 ? 'acerto' : 'acertos'}`, '', 'small'], [x.p, 'num', 'span']]) { const e = document.createElement(tag); e.textContent = t; e.className = c; li.append(e); }
+    el.append(li);
+  });
+  $('zerar').hidden = !l.length; $('zerar').textContent = certeza ? 'Apagar mesmo?' : aba === 'grupo' ? 'Zerar grupos' : 'Zerar individual';
+}
+$('abas').onchange = e => { aba = e.target.value; certeza = false; pintarRanking(); };
+$('zerar').onclick = () => { if (certeza) { R[aba] = {}; salvarRanking(); } certeza = !certeza; pintarRanking(); };
+
 /* ---------- botões ---------- */
 $('principal').onclick = principal; $('pausa').onclick = pausar; $('desistir').onclick = () => acabou(false);
-$('trocar').onclick = () => { if (comCam()) { ultimoCam = A.modo; A.modo = 'toque'; } else A.modo = ultimoCam; salvar(); limpar(); usarModo(); pintar(); };
+$('tentar').onclick = () => abrirCamera();
 $('camera').onchange = e => abrirCamera(e.target.value);
 $('som').onclick = () => { A.som = !A.som; salvar(); pintar(); };
 $('cheia').onclick = () => { try { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen().catch(() => {}); } catch (e) {} };
 const inicio = () => { pararCamera(); clearInterval(giro); J = null; colorir(CORES[0]); opcoes(); mostrar('inicio'); };
 $('sair').onclick = () => J.treino ? inicio() : placar();
 $('deNovo').onclick = () => comecar(false); $('voltar').onclick = inicio;
+$('verRanking').onclick = () => verRanking(individual() ? 'individual' : 'grupo'); $('irRanking').onclick = () => verRanking(J.tipo); $('sairRanking').onclick = inicio;
 document.addEventListener('keydown', e => {
   if ((e.key === ' ' || e.key === 'Enter') && J && !$('jogo').hidden && document.activeElement === document.body && !$('principal').hidden && !$('principal').disabled) { e.preventDefault(); principal(); }
 });
