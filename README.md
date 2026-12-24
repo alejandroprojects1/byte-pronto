@@ -1,4 +1,4 @@
-<img src="fonte/icones/logo.webp" alt="Bytepronto" width="520">
+<picture><source media="(prefers-color-scheme: dark)" srcset="fonte/icones/logo-branca.svg"><img src="fonte/icones/logo.svg" alt="Bytepronto" width="520"></picture>
 
 # Bytepronto
 
@@ -36,7 +36,7 @@ A leitura das placas e das mãos foi testada só com imagens e vídeos simulados
 
 Edite os arquivos da pasta `fonte` e rode `node fonte/montar.js`. Para gerar o PDF, é preciso ter o Playwright instalado.
 
-Os ícones 3D são desenhados por `fonte/icones/gerar.js`, e a logo por `fonte/icones/logo.js`.
+Os ícones 3D são desenhados por `fonte/icones/gerar.js`. O nome na logo foi desenhado com a fonte Syne (licença OFL).
 
 As fontes Bricolage Grotesque e Hanken Grotesk usam a licença SIL Open Font License.
 

@@ -6,10 +6,10 @@
 <!-- Nada sai do computador: o leitor de mãos não pode falar com nenhum outro site. -->
 <meta http-equiv="Content-Security-Policy" content="connect-src 'self' blob: data:">
 <title>Bytepronto</title>
-<link rel="icon" type="image/png" href="data:image/png;base64,/*ROSTO*/">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,/*ABA*/">
 <style>
 /*FONTES*/
-:root{--bg:#f1f5f9;--t:#0c0e1d;--preto:#0c0e1d;--cinza:#eceef4;--raio:clamp(14px,2.4vh,28px);--mola:cubic-bezier(.3,1.5,.5,1)}
+:root{--bg:#fff;--t:#0c0e1d;--preto:#0c0e1d;--cinza:#eceef4;--raio:clamp(14px,2.4vh,28px);--mola:cubic-bezier(.3,1.5,.5,1)}
 *{box-sizing:border-box;margin:0}
 [hidden]{display:none!important}
 html,body{height:100%}
@@ -38,7 +38,7 @@ button{cursor:pointer;border:0;background:none}
 .marca{display:flex;align-items:center;justify-content:space-between;gap:16px}
 .marca h1,#ajustes h2{font-family:"Numeros";font-weight:800;letter-spacing:-.03em;line-height:.9}
 .marca h1{min-width:0;line-height:0}
-.marca img{display:block;width:min(100%,86vh);max-width:min(58vw,900px);height:auto;margin-left:-.3vw}
+.marca img{display:block;width:min(62vw,96vh,1100px);max-width:100%;height:auto}
 .chamada{font-size:clamp(1.1rem,2.9vh,1.7rem);margin-top:clamp(8px,1.8vh,18px)}
 .escolha{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:clamp(16px,2.6vw,40px);margin-top:clamp(20px,4.4vh,48px)}
 .cartao{position:relative;display:flex;flex-direction:column;text-align:left;padding:0;color:#0c0e1d;border-radius:clamp(26px,5vh,48px);min-width:0;overflow:hidden;transition:transform .25s cubic-bezier(.2,.8,.3,1)}
@@ -689,9 +689,9 @@ $('tentar').onclick = () => abrirCamera();
 $('camera').onchange = e => abrirCamera(e.target.value);
 $('som').onclick = () => { A.som = !A.som; salvar(); pintar(); };
 $('cheia').onclick = () => { try { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen().catch(() => {}); } catch (e) {} };
-const GELO = ['#f1f5f9', '#0c0e1d'], CORMODO = { camera: CORES[3], mao: CORES[1] }, ICONES = {/*ICONES*/};
+const BRANCO = ['#ffffff', '#0c0e1d'], CORMODO = { camera: CORES[3], mao: CORES[1] }, ICONES = {/*ICONES*/};
 for (const i of document.querySelectorAll('[data-ic]')) i.src = ICONES[i.dataset.ic];
-const inicio = () => { colorir(GELO); mostrar('inicio'); scrollTo(0, 0); };
+const inicio = () => { colorir(BRANCO); mostrar('inicio'); scrollTo(0, 0); };
 const ajustar = () => { pararCamera(); clearInterval(giro); J = null; colorir(CORMODO[A.modo]); opcoes(); mostrar('ajustes'); scrollTo(0, 0); };
 for (const c of document.querySelectorAll('[data-modo]')) c.onclick = () => { A.modo = c.dataset.modo; salvar(); ajustar(); };
 $('voltarInicio').onclick = inicio;
