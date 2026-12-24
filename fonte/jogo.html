@@ -31,18 +31,52 @@ button{cursor:pointer;border:0;background:none}
 .placa.um{background:#fff;color:var(--preto)}
 .placa.vazia .b{opacity:.35}
 .placa.foco{box-shadow:0 0 0 4px var(--bg),0 0 0 10px var(--t)}
-button.placa:not(:disabled):hover{box-shadow:0 0 0 4px color-mix(in srgb,var(--t) 55%,transparent)}
-.placa:disabled{cursor:default}
 
-/* início */
-#inicio{min-height:100%;display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);gap:clamp(20px,3.4vw,64px);padding:clamp(16px,3.4vh,40px) clamp(16px,3vw,56px)}
-.capa{display:flex;flex-direction:column;justify-content:space-between;gap:3vh;min-width:0}
-.capa h1{font-family:"Numeros";font-weight:800;font-size:clamp(3.6rem,min(10.6vw,21vh),14rem);line-height:.88;letter-spacing:-.02em;margin-left:-.04em}
-.capa p{font-size:1.2em;max-width:31ch;margin-top:1.3em}
-.brinca{display:flex;flex-direction:column;gap:2.2vh}
-#brincaN{font-size:clamp(4rem,19vh,12rem)}
-#brinca .placa{height:clamp(84px,19vh,190px);font-size:clamp(1.9rem,min(8.6vh,4.4vw),5rem)}
-.ajustes{align-self:center;background:#fff;color:var(--preto);border-radius:clamp(20px,3.6vh,36px);padding:clamp(20px,3.8vh,42px);display:grid;gap:clamp(13px,2.2vh,24px);min-width:0;--t:#0c0e1d}
+/* início: só o nome e a escolha */
+#inicio{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;padding:clamp(18px,4.4vh,48px) clamp(16px,4vw,72px)}
+.marca{display:flex;align-items:center;justify-content:space-between;gap:16px}
+.marca h1,#ajustes h2{font-family:"Numeros";font-weight:800;letter-spacing:-.03em;line-height:.9}
+.marca h1{font-size:clamp(2.3rem,min(7.4vw,12.5vh),7rem)}
+.chamada{font-size:clamp(1.1rem,2.9vh,1.7rem);margin-top:clamp(8px,1.8vh,18px)}
+.escolha{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:clamp(16px,2.6vw,40px);margin-top:clamp(20px,4.4vh,48px)}
+.cartao{position:relative;display:flex;flex-direction:column;text-align:left;padding:0;color:#0c0e1d;border-radius:clamp(26px,5vh,48px);min-width:0;overflow:hidden;transition:transform .25s cubic-bezier(.2,.8,.3,1)}
+.placas-c{background:#ffcb1f}.maos-c{background:#ff6338}
+.cartao:hover{transform:translateY(-6px)}
+.cartao:active{transform:scale(.985)}
+.figura{flex:1 1 0;min-height:clamp(170px,30vh,560px);position:relative;display:flex;justify-content:center;align-items:center;padding-top:2vh}
+.figura img{height:100%;min-width:0;max-width:100%;object-fit:contain;position:absolute;inset:0;margin:auto;filter:drop-shadow(0 18px 16px rgba(12,14,29,.22));transition:transform .45s cubic-bezier(.3,1.5,.5,1)}
+.placas-c img{height:112%;top:4%}
+.maos-c img:first-child{translate:-21% 3%}
+.maos-c img:last-child{translate:25% 5%}
+.cartao:hover img{transform:rotate(-5deg) scale(1.05)}
+.cartao:hover img+img{transform:rotate(6deg) scale(1.05)}
+.txt{padding:0 clamp(20px,2.8vw,44px) clamp(20px,4vh,40px);position:relative}
+.txt b{display:block;font-family:"Numeros";font-weight:800;letter-spacing:-.035em;line-height:.95;font-size:clamp(2.6rem,min(12vh,6.6vw),6.6rem)}
+.txt span{display:block;font-size:clamp(1.05rem,2.7vh,1.6rem);font-weight:600;margin-top:.35em}
+
+/* ajustes: à esquerda como se joga, à direita as opções */
+#ajustes{min-height:100vh;min-height:100dvh;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(20px,4vw,72px);padding:clamp(18px,4.4vh,48px) clamp(16px,4vw,72px)}
+.guia{display:flex;flex-direction:column;align-items:flex-start;gap:clamp(12px,2.6vh,28px);min-width:0}
+#ajustes h2{font-size:clamp(3rem,min(17vh,10vw),9rem)}
+.guia img{filter:drop-shadow(0 16px 14px rgba(12,14,29,.22))}
+.guia-placas{flex:1;display:flex;flex-direction:column;justify-content:space-between;gap:16px;width:100%}
+.guia-placas img{flex:1 1 0;min-height:180px;max-height:46vh;object-fit:contain;align-self:center;max-width:100%}
+.guia ol{list-style:none;padding:0;counter-reset:n;display:grid;gap:.55em;font-size:1.15em;font-weight:600}
+.guia li{counter-increment:n;display:flex;gap:.7em;align-items:baseline}
+.guia li::before{content:counter(n);font-family:"Numeros";font-weight:800;font-size:1.35em;line-height:1;min-width:.7em}
+.guia-maos{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:clamp(12px,2vw,32px);width:100%;align-items:end}
+.guia-maos figure{display:flex;flex-direction:column;min-width:0;height:100%;justify-content:flex-end}
+.guia-maos img{width:100%;height:clamp(170px,42vh,440px);object-fit:contain}
+.guia-maos figcaption{display:flex;align-items:center;gap:.7em;font-weight:600;font-size:1.05em;line-height:1.25}
+.guia-maos .num{font-size:clamp(3rem,10vh,5.4rem);line-height:1}
+details{border-radius:14px;background:var(--cinza)}
+summary{cursor:pointer;font-weight:700;padding:.65em .9em;border-radius:14px;list-style:none;display:flex;justify-content:space-between}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";font-size:1.3em;line-height:1}
+details[open] summary::after{content:"–"}
+.mais{display:grid;gap:clamp(12px,2vh,20px);padding:.3em .9em 1em}
+.mais .op{background:#fff}
+.ajustes{align-self:center;background:#fff;color:var(--preto);border-radius:clamp(20px,3.6vh,36px);padding:clamp(20px,3.8vh,42px);display:grid;gap:clamp(13px,2.2vh,24px);min-width:0;--t:#0c0e1d;--bg:#2b3df4}
 fieldset{border:0;padding:0;min-width:0}
 legend{font-weight:700;margin-bottom:.45em;padding:0}
 .op{display:flex;background:var(--cinza);border-radius:14px;padding:4px}
@@ -52,8 +86,6 @@ legend{font-weight:700;margin-bottom:.45em;padding:0}
 .op label:hover span{background:#dcdfea}
 .op input:checked+span{background:var(--preto);color:#fff}
 .op input:focus-visible+span{outline:3px solid var(--bg);outline-offset:2px}
-#dica{margin-top:.5em;font-size:.88em;color:#4b5066;min-height:2.8em}
-.dupla{display:grid;grid-template-columns:1fr 1fr;gap:clamp(13px,2.2vh,24px)}
 #nomes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:8px}
 #nomes label{display:flex;align-items:center;gap:.5em;background:var(--cinza);border-radius:12px;padding:.42em .7em}
 #nomes label:focus-within{box-shadow:0 0 0 3px var(--bg)}
@@ -141,7 +173,7 @@ legend{font-weight:700;margin-bottom:.45em;padding:0}
 #tabela .vazio{display:block;font-weight:500;text-align:center;padding:2em 1em}
 
 @media (max-width:820px){
- #inicio{grid-template-columns:minmax(0,1fr)}
+ #ajustes{grid-template-columns:minmax(0,1fr)}.guia-maos img{height:150px}.guia-placas img{min-height:0;flex:none;height:190px}
  #nomes{grid-template-columns:1fr 1fr}
  .palco,.comcam .palco{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);align-content:center}
  .palco{flex:1 1 0}
@@ -150,31 +182,49 @@ legend{font-weight:700;margin-bottom:.45em;padding:0}
  #tempo,.comcam #tempo{font-size:min(13vh,17vw);width:auto;min-width:1.9em;text-align:center}
  .cam{justify-content:center}.tela{height:auto;width:100%;max-width:none;align-self:center;max-height:100%}
 }
-@media (max-width:520px){#tabela li{grid-template-columns:1.6em minmax(0,1fr) auto}#tabela small{grid-row:2;grid-column:2}.topo{flex-wrap:wrap}#placas,.comcam #placas{height:18vh}#brinca .placa{height:92px}.dupla{grid-template-columns:1fr}.op{flex-wrap:wrap}}
+@media (max-width:520px){#tabela li{grid-template-columns:1.6em minmax(0,1fr) auto}#tabela small{grid-row:2;grid-column:2}.topo{flex-wrap:wrap}#placas,.comcam #placas{height:18vh}#brinca .placa{height:92px}.escolha{grid-template-columns:1fr}.figura{min-height:26vh}.op{flex-wrap:wrap}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 
 <main id="inicio">
-  <div class="capa">
-    <div><h1>Byte-<br>Pronto</h1>
-    <p>Sai um número. Forme esse número em binário, com placas ou com as mãos, antes do tempo acabar.</p></div>
-    <div class="brinca"><div id="brincaN" class="num" aria-live="polite"></div><div id="brinca" class="placas num"></div></div>
+  <header class="marca"><h1>Byte-Pronto</h1><button class="bt" id="verRanking">Ranking</button></header>
+  <p class="chamada">Sai um número. Forme em binário antes do tempo acabar.</p>
+  <div class="escolha">
+    <button class="cartao placas-c" data-modo="camera">
+      <span class="figura"><img data-ic="placas" alt=""></span>
+      <span class="txt"><b>Placas</b><span>Em grupo, com placas de papel.</span></span>
+    </button>
+    <button class="cartao maos-c" data-modo="mao">
+      <span class="figura"><img data-ic="um" alt=""><img data-ic="zero" alt=""></span>
+      <span class="txt"><b>Mãos</b><span>Sem imprimir nada. Só ou em grupo.</span></span>
+    </button>
   </div>
-  <form class="ajustes" id="form">
-    <fieldset><legend>Como jogar</legend><div class="op" data-op="modo"></div><p id="dica"></p></fieldset>
-    <div class="dupla">
-      <fieldset><legend id="legPessoas"></legend><div class="op" data-op="pessoas"></div></fieldset>
-      <fieldset><legend>Números sorteados</legend><div class="op" data-op="nivel"></div></fieldset>
-      <fieldset><legend>Tempo, em segundos</legend><div class="op" data-op="tempo"></div></fieldset>
-      <fieldset><legend>Rodadas</legend><div class="op" data-op="rodadas"></div></fieldset>
+</main>
+
+<main id="ajustes" hidden>
+  <section class="guia">
+    <button class="bt" id="voltarInicio">Voltar</button>
+    <h2 id="nomeModo"></h2>
+    <div id="guiaPlacas" class="guia-placas"><img data-ic="placas" alt=""><ol><li>Cada pessoa cuida de uma casa.</li><li>Quem entra na soma mostra 1. Quem não entra mostra 0.</li><li>Fiquem parados. A câmera confere.</li></ol></div>
+    <div id="guiaMaos" class="guia-maos">
+      <figure><img data-ic="um" alt=""><figcaption><b class="num">1</b><span>Indicador para cima. A casa liga.</span></figcaption></figure>
+      <figure><img data-ic="zero" alt=""><figcaption><b class="num">0</b><span>Mão fechada ou em O. A casa desliga.</span></figcaption></figure>
     </div>
+  </section>
+  <form class="ajustes" id="form">
     <fieldset id="quem"><legend>Quem joga</legend><div class="op" data-op="tipo"></div></fieldset>
     <fieldset id="campoGrupos"><legend>Grupos</legend><div class="op" data-op="grupos"></div><div id="nomes"></div></fieldset>
     <label id="campoNomes" class="lista-nomes" hidden><span>Estudantes, um nome por linha</span><textarea id="estudantes" rows="4" maxlength="1200" placeholder="Ana&#10;Bento&#10;Caio" spellcheck="false"></textarea></label>
-    <label class="check"><input type="checkbox" id="ajuda"> Mostrar quanto vale cada posição</label>
-    <div class="acoes"><button class="bt forte" type="submit">Começar o jogo</button><button class="bt" type="button" id="treinar">Treinar sem tempo</button><button class="bt" type="button" id="verRanking">Ranking</button></div>
+    <fieldset><legend id="legPessoas"></legend><div class="op" data-op="pessoas"></div></fieldset>
+    <fieldset><legend>Números sorteados</legend><div class="op" data-op="nivel"></div></fieldset>
+    <details><summary>Tempo, rodadas e ajuda</summary><div class="mais">
+      <fieldset><legend>Tempo, em segundos</legend><div class="op" data-op="tempo"></div></fieldset>
+      <fieldset><legend>Rodadas</legend><div class="op" data-op="rodadas"></div></fieldset>
+      <label class="check"><input type="checkbox" id="ajuda"> Mostrar quanto vale cada casa</label>
+    </div></details>
+    <div class="acoes"><button class="bt forte" type="submit">Começar o jogo</button><button class="bt" type="button" id="treinar">Treinar sem tempo</button></div>
   </form>
 </main>
 
@@ -235,10 +285,10 @@ const CORES = [['#2b3df4', '#ffffff'], ['#ff6338', '#0c0e1d'], ['#12bf83', '#0c0
 function colorir([bg, t]) { document.body.style.setProperty('--bg', bg); document.body.style.setProperty('--t', t); }
 const calmo = matchMedia('(prefers-reduced-motion:reduce)').matches;
 // fileira de placas da tela: s = '0101' (ou '' enquanto a câmera não leu)
-function pintarPlacas(el, n, s, valores, toque) {
+function pintarPlacas(el, n, s, valores) {
   if (el.children.length !== n) {
     el.innerHTML = '';
-    for (let i = 0; i < n; i++) { const b = document.createElement('button'); b.type = 'button'; b.className = 'placa'; b.innerHTML = '<span class="b"></span><span class="v"></span>'; el.append(b); }
+    for (let i = 0; i < n; i++) { const b = document.createElement('div'); b.className = 'placa'; b.innerHTML = '<span class="b"></span><span class="v"></span>'; el.append(b); }
   }
   [...el.children].forEach((b, i) => {
     const bit = s[i] || '–', v = 2 ** (n - 1 - i), [x, y] = b.children;
@@ -246,8 +296,7 @@ function pintarPlacas(el, n, s, valores, toque) {
       if (!calmo && x.textContent) b.animate([{ transform: 'perspective(600px) rotateY(-90deg)' }, { transform: 'none' }], { duration: 260, easing: 'cubic-bezier(.2,.8,.3,1)' });
       x.textContent = bit; b.classList.toggle('um', bit === '1'); b.classList.toggle('vazia', !s[i]);
     }
-    y.textContent = v; y.hidden = !valores; b.disabled = !toque; b.onclick = toque ? () => toque(i) : null;
-    b.setAttribute('aria-label', toque ? `Valor ${v}, placa ${bit}. Virar a placa` : `Valor ${v}, placa ${bit}`);
+    y.textContent = v; y.hidden = !valores; 
   });
 }
 function festejar() {
@@ -279,7 +328,7 @@ function opcoes() {
   const niveis = [15]; if (A.pessoas > 4) niveis.push(127); if (A.pessoas > 7) niveis.push(255);
   if (!niveis.includes(A.nivel)) A.nivel = niveis[niveis.length - 1];
   const t = {
-    modo: [['camera', 'Placas'], ['mao', 'Mãos']], tipo: [['grupo', 'Grupos'], ['individual', 'Individual']], pessoas: [4, 5, 6, 7, 8].map(n => [n, n]),
+    tipo: [['grupo', 'Grupos'], ['individual', 'Individual']], pessoas: [4, 5, 6, 7, 8].map(n => [n, n]),
     nivel: niveis.map(n => [n, 'Até ' + Math.min(n, 2 ** A.pessoas - 1)]), tempo: [30, 60, 90, 120].map(n => [n, n]),
     rodadas: [1, 2, 3, 5].map(n => [n, n]), grupos: [1, 2, 3, 4, 5, 6].map(n => [n, n])
   };
@@ -294,8 +343,7 @@ function opcoes() {
     n.oninput = () => { A.nomes[i] = n.value; salvar(); }; l.append(c, n); $('nomes').append(l);
   }
   $('ajuda').checked = A.ajuda;
-  $('dica').textContent = { camera: 'O grupo levanta as placas de papel e a câmera confere.', mao: 'O jogo acende uma casa por vez. Indicador para cima liga (1). Mão fechada ou em O desliga (0).' }[A.modo];
-  $('quem').hidden = A.modo !== 'mao'; $('campoGrupos').hidden = individual(); $('campoNomes').hidden = !individual(); $('estudantes').value = A.estudantes;
+  $('quem').hidden = A.modo !== 'mao'; $('guiaMaos').hidden = A.modo !== 'mao'; $('guiaPlacas').hidden = A.modo === 'mao'; $('nomeModo').textContent = A.modo === 'mao' ? 'Mãos' : 'Placas'; $('campoGrupos').hidden = individual(); $('campoNomes').hidden = !individual(); $('estudantes').value = A.estudantes;
   $('legPessoas').textContent = A.modo === 'camera' ? 'Pessoas por grupo' : 'Quantidade de casas';
 }
 $('form').addEventListener('change', e => {
@@ -331,7 +379,7 @@ let J = null, bits = [];
 const texto = n => n.toString(2).padStart(A.pessoas, '0');
 const parcelas = n => texto(n).split('').map((b, i) => b === '1' ? 2 ** (A.pessoas - 1 - i) : 0).filter(Boolean);
 const conta = n => n + ' = ' + (parcelas(n).join(' + ') || '0');
-const mostrar = t => { for (const k of ['inicio', 'jogo', 'final', 'ranking']) $(k).hidden = k !== t; };
+const mostrar = t => { for (const k of ['inicio', 'ajustes', 'jogo', 'final', 'ranking']) $(k).hidden = k !== t; };
 function recado(t, menor = '') {
   $('recado').textContent = t; if (menor) { const s = document.createElement('small'); s.textContent = menor; $('recado').append(s); }
 }
@@ -614,15 +662,18 @@ $('tentar').onclick = () => abrirCamera();
 $('camera').onchange = e => abrirCamera(e.target.value);
 $('som').onclick = () => { A.som = !A.som; salvar(); pintar(); };
 $('cheia').onclick = () => { try { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen().catch(() => {}); } catch (e) {} };
-const inicio = () => { pararCamera(); clearInterval(giro); J = null; colorir(CORES[0]); opcoes(); mostrar('inicio'); };
-$('sair').onclick = () => J.treino ? inicio() : placar();
-$('deNovo').onclick = () => comecar(false); $('voltar').onclick = inicio;
+const CORMODO = { camera: CORES[3], mao: CORES[1] }, ICONES = {/*ICONES*/};
+for (const i of document.querySelectorAll('[data-ic]')) i.src = ICONES[i.dataset.ic];
+const inicio = () => { colorir(CORES[0]); mostrar('inicio'); scrollTo(0, 0); };
+const ajustar = () => { pararCamera(); clearInterval(giro); J = null; colorir(CORMODO[A.modo]); opcoes(); mostrar('ajustes'); scrollTo(0, 0); };
+for (const c of document.querySelectorAll('[data-modo]')) c.onclick = () => { A.modo = c.dataset.modo; salvar(); ajustar(); };
+$('voltarInicio').onclick = inicio;
+$('sair').onclick = () => J.treino ? ajustar() : placar();
+$('deNovo').onclick = () => comecar(false); $('voltar').onclick = ajustar;
 $('verRanking').onclick = () => verRanking(individual() ? 'individual' : 'grupo'); $('irRanking').onclick = () => verRanking(J.tipo); $('sairRanking').onclick = inicio;
 document.addEventListener('keydown', e => {
   if ((e.key === ' ' || e.key === 'Enter') && J && !$('jogo').hidden && document.activeElement === document.body && !$('principal').hidden && !$('principal').disabled) { e.preventDefault(); principal(); }
 });
-let brinca = 77;
-(function brincar() { $('brincaN').textContent = brinca; pintarPlacas($('brinca'), 8, brinca.toString(2).padStart(8, '0'), true, i => { brinca ^= 128 >> i; brincar(); }); })();
 opcoes();
 </script>
 </body>

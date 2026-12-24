@@ -3,7 +3,7 @@ const fs = require('fs'), path = require('path'); const l = f => fs.readFileSync
 const { PLACA } = require('./leitor.js');
 const fontes = `@font-face{font-family:"Numeros";font-weight:100 900;src:url(data:font/woff2;base64,${l('numeros.woff2').toString('base64')}) format("woff2")}
 @font-face{font-family:"Texto";font-weight:100 900;src:url(data:font/woff2;base64,${l('texto.woff2').toString('base64')}) format("woff2")}`;
-const pag = l('jogo.html').toString().replace('/*FONTES*/', () => fontes).replace('/*LEITOR*/', () => '\n' + l('leitor.js').toString());
+const pag = l('jogo.html').toString().replace('/*FONTES*/', () => fontes).replace('/*ICONES*/', () => ['placas', 'um', 'zero'].map(n => `${n}:'data:image/webp;base64,${l('icones/' + n + '.webp').toString('base64')}'`).join(',')).replace('/*LEITOR*/', () => '\n' + l('leitor.js').toString());
 fs.writeFileSync(path.join(__dirname, '../index.html'), pag);
 const desenhoPlaca = new Function('PLACA', pag.match(/function desenhoPlaca[\s\S]*?\n}/)[0] + ';return desenhoPlaca')(PLACA);
 const placa = b => `<section><svg viewBox="0 0 210 297" width="210mm" height="297mm">${desenhoPlaca(b).replace(' rx="4"', '')}</svg></section>`;
