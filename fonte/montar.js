@@ -8,7 +8,8 @@ fs.writeFileSync(path.join(__dirname, '../index.html'), pag);
 const desenhoPlaca = new Function('PLACA', pag.match(/function desenhoPlaca[\s\S]*?\n}/)[0] + ';return desenhoPlaca')(PLACA);
 const placa = b => `<section><svg viewBox="0 0 210 297" width="210mm" height="297mm">${desenhoPlaca(b).replace(' rx="4"', '')}</svg></section>`;
 const chao = [[128, 64], [32, 16], [8, 4], [2, 1]].map(p => `<section class="chao">${p.map(v => `<div><b>${v}</b></div>`).join('')}</section>`).join('');
-const html = l('regras.html').toString().replace('/*FONTES*/', () => fontes).replace('<!--PLACAS-->', () => placa(0) + placa(1) + chao);
+const tabela = `<section class="tab"><h1>Tabela das letras</h1><p>Cada letra maiúscula tem um número na tabela ASCII. Em binário, ela ocupa 1 byte.</p><div class="g">${Array.from({ length: 26 }, (_, i) => `<div><b>${String.fromCharCode(65 + i)}</b><span>${65 + i}</span><i>${(65 + i).toString(2).padStart(8, '0')}</i></div>`).join('')}</div></section>`;
+const html = l('regras.html').toString().replace('/*FONTES*/', () => fontes).replace('<!--PLACAS-->', () => placa(0) + placa(1) + chao + tabela);
 (async () => {
   const b = await require('playwright').chromium.launch(), p = await b.newPage(); await p.setContent(html); await p.evaluate(() => document.fonts.ready);
   await p.pdf({ path: path.join(__dirname, '../placas-e-regras.pdf'), format: 'A4', printBackground: true, margin: { top: 0, bottom: 0, left: 0, right: 0 } }); await b.close();

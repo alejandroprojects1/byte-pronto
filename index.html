@@ -70,6 +70,9 @@ button{cursor:pointer;border:0;background:none}
 .guia-maos img{width:100%;height:clamp(170px,42vh,440px);object-fit:contain}
 .guia-maos figcaption{display:flex;align-items:center;gap:.7em;font-weight:600;font-size:1.05em;line-height:1.25}
 .guia-maos .num{font-size:clamp(3rem,10vh,5.4rem);line-height:1}
+#dicaLetra{margin-top:.55em;font-size:.92em;color:#4b5066}
+#numero.letra{animation:surge .6s cubic-bezier(.3,1.5,.5,1)}
+@keyframes surge{from{transform:scale(.2) rotate(-14deg);opacity:0}}
 details{border-radius:14px;background:var(--cinza)}
 summary{cursor:pointer;font-weight:700;padding:.65em .9em;border-radius:14px;list-style:none;display:flex;justify-content:space-between}
 summary::-webkit-details-marker{display:none}
@@ -191,7 +194,7 @@ legend{font-weight:700;margin-bottom:.45em;padding:0}
 
 <main id="inicio">
   <header class="marca"><h1>Byte-Pronto</h1><button class="bt" id="verRanking">Ranking</button></header>
-  <p class="chamada">Sai um número. Forme em binário antes do tempo acabar.</p>
+  <p class="chamada">Forme números e letras em binário antes do tempo acabar.</p>
   <div class="escolha">
     <button class="cartao placas-c" data-modo="camera">
       <span class="figura"><img data-ic="placas" alt=""></span>
@@ -215,11 +218,12 @@ legend{font-weight:700;margin-bottom:.45em;padding:0}
     </div>
   </section>
   <form class="ajustes" id="form">
+    <fieldset><legend>O que descobrir</legend><div class="op" data-op="alvo"></div><p id="dicaLetra">1 byte forma 1 letra. Forme o número e descubra a letra: 65 é <b>A</b>, que é 01000001.</p></fieldset>
     <fieldset id="quem"><legend>Quem joga</legend><div class="op" data-op="tipo"></div></fieldset>
     <fieldset id="campoGrupos"><legend>Grupos</legend><div class="op" data-op="grupos"></div><div id="nomes"></div></fieldset>
     <label id="campoNomes" class="lista-nomes" hidden><span>Estudantes, um nome por linha</span><textarea id="estudantes" rows="4" maxlength="1200" placeholder="Ana&#10;Bento&#10;Caio" spellcheck="false"></textarea></label>
-    <fieldset><legend id="legPessoas"></legend><div class="op" data-op="pessoas"></div></fieldset>
-    <fieldset><legend>Números sorteados</legend><div class="op" data-op="nivel"></div></fieldset>
+    <fieldset id="campoCasas"><legend id="legPessoas"></legend><div class="op" data-op="pessoas"></div></fieldset>
+    <fieldset id="campoNivel"><legend>Números sorteados</legend><div class="op" data-op="nivel"></div></fieldset>
     <details><summary>Tempo, rodadas e ajuda</summary><div class="mais">
       <fieldset><legend>Tempo, em segundos</legend><div class="op" data-op="tempo"></div></fieldset>
       <fieldset><legend>Rodadas</legend><div class="op" data-op="rodadas"></div></fieldset>
@@ -250,6 +254,7 @@ legend{font-weight:700;margin-bottom:.45em;padding:0}
   <footer class="pe">
     <div id="recado" role="status"></div>
     <div class="acoes">
+      <button class="bt" id="errou">Não acertou</button>
       <button class="bt" id="desistir">Mostrar resposta</button>
       <button class="bt" id="pausa">Pausar</button>
       <button class="bt forte" id="principal"></button>
@@ -556,11 +561,14 @@ function festejar() {
 }
 
 /* ---------- ajustes ---------- */
-let A = { modo: 'camera', pessoas: 8, nivel: 15, tempo: 90, rodadas: 3, grupos: 3, ajuda: true, som: true, nomes: [], tipo: 'grupo', estudantes: '' };
+let A = { modo: 'camera', pessoas: 8, nivel: 15, tempo: 90, rodadas: 3, grupos: 3, ajuda: true, som: true, nomes: [], tipo: 'grupo', estudantes: '', alvo: 'numero' };
 try { A = { ...A, ...JSON.parse(localStorage.getItem('bytePronto') || '{}') }; } catch (e) {}
 if (!['camera', 'mao'].includes(A.modo)) A.modo = 'camera';
+const casas = () => A.alvo === 'letra' ? 8 : A.pessoas; // 1 letra = 1 byte = 8 casas
 const salvar = () => { try { localStorage.setItem('bytePronto', JSON.stringify(A)); } catch (e) {} };
-const maximo = () => Math.min(A.nivel, 2 ** A.pessoas - 1);
+const LETRA_A = 65, LETRA_Z = 90, letraDe = n => n >= LETRA_A && n <= LETRA_Z ? String.fromCharCode(n) : '';
+const faixa = () => A.alvo === 'letra' ? [LETRA_A, LETRA_Z] : [1, Math.min(A.nivel, 2 ** casas() - 1)];
+const aoAcaso = ([a, b]) => a + Math.floor(Math.random() * (b - a + 1));
 const individual = () => A.modo === 'mao' && A.tipo === 'individual'; // placas pedem um grupo inteiro
 // nomes de quem joga; se dois forem iguais, o segundo vira "Ana 2", para não misturar os pontos
 function participantes() {
@@ -569,11 +577,11 @@ function participantes() {
   return l.map(n => { let m = n, k = 2; while (usados.has(m.toLowerCase())) m = `${n} ${k++}`; usados.add(m.toLowerCase()); return m; });
 }
 function opcoes() {
-  const niveis = [15]; if (A.pessoas > 4) niveis.push(127); if (A.pessoas > 7) niveis.push(255);
+  const niveis = [15]; if (casas() > 4) niveis.push(127); if (casas() > 7) niveis.push(255);
   if (!niveis.includes(A.nivel)) A.nivel = niveis[niveis.length - 1];
   const t = {
-    tipo: [['grupo', 'Grupos'], ['individual', 'Individual']], pessoas: [4, 5, 6, 7, 8].map(n => [n, n]),
-    nivel: niveis.map(n => [n, 'Até ' + Math.min(n, 2 ** A.pessoas - 1)]), tempo: [30, 60, 90, 120].map(n => [n, n]),
+    alvo: [['numero', 'Números'], ['letra', 'Letras']], tipo: [['grupo', 'Grupos'], ['individual', 'Individual']], pessoas: [4, 5, 6, 7, 8].map(n => [n, n]),
+    nivel: niveis.map(n => [n, 'Até ' + Math.min(n, 2 ** casas() - 1)]), tempo: [30, 60, 90, 120].map(n => [n, n]),
     rodadas: [1, 2, 3, 5].map(n => [n, n]), grupos: [1, 2, 3, 4, 5, 6].map(n => [n, n])
   };
   for (const el of document.querySelectorAll('[data-op]')) {
@@ -587,6 +595,7 @@ function opcoes() {
     n.oninput = () => { A.nomes[i] = n.value; salvar(); }; l.append(c, n); $('nomes').append(l);
   }
   $('ajuda').checked = A.ajuda;
+  const letra = A.alvo === 'letra'; $('dicaLetra').hidden = !letra; $('campoCasas').hidden = $('campoNivel').hidden = letra;
   $('quem').hidden = A.modo !== 'mao'; $('guiaMaos').hidden = A.modo !== 'mao'; $('guiaPlacas').hidden = A.modo === 'mao'; $('nomeModo').textContent = A.modo === 'mao' ? 'Mãos' : 'Placas'; $('campoGrupos').hidden = individual(); $('campoNomes').hidden = !individual(); $('estudantes').value = A.estudantes;
   $('legPessoas').textContent = A.modo === 'camera' ? 'Pessoas por grupo' : 'Quantidade de casas';
 }
@@ -620,8 +629,8 @@ const sons = {
 
 /* ---------- jogo ---------- */
 let J = null, bits = [];
-const texto = n => n.toString(2).padStart(A.pessoas, '0');
-const parcelas = n => texto(n).split('').map((b, i) => b === '1' ? 2 ** (A.pessoas - 1 - i) : 0).filter(Boolean);
+const texto = n => n.toString(2).padStart(casas(), '0');
+const parcelas = n => texto(n).split('').map((b, i) => b === '1' ? 2 ** (casas() - 1 - i) : 0).filter(Boolean);
 const conta = n => n + ' = ' + (parcelas(n).join(' + ') || '0');
 const mostrar = t => { for (const k of ['inicio', 'ajustes', 'jogo', 'final', 'ranking']) $(k).hidden = k !== t; };
 function recado(t, menor = '') {
@@ -629,28 +638,28 @@ function recado(t, menor = '') {
 }
 function comecar(treino) {
   const nomes = treino ? ['Treino'] : participantes();
-  J = { treino, nomes, tipo: individual() ? 'individual' : 'grupo', vez: 0, pontos: nomes.map(() => 0), fase: 'pronto', alvo: null, usados: [], resta: 0, conferida: '', revelado: false };
-  bits = Array(A.pessoas).fill(0); $('placas').innerHTML = ''; mostrar('jogo'); usarModo(); proximaVez();
+  J = { treino, nomes, tipo: individual() ? 'individual' : 'grupo', letra: A.alvo === 'letra', mostra: false, vez: 0, pontos: nomes.map(() => 0), fase: 'pronto', alvo: null, usados: [], resta: 0, conferida: '', revelado: false };
+  bits = Array(casas()).fill(0); $('placas').innerHTML = ''; mostrar('jogo'); usarModo(); proximaVez();
 }
 const quem = () => J.vez % J.nomes.length, daVez = () => J.nomes[quem()], so = () => J.tipo === 'individual';
 function proximaVez() {
-  J.fase = J.treino ? 'treino' : 'pronto'; J.alvo = null; J.conferida = ''; J.revelado = false; J.resta = A.tempo;
+  J.fase = J.treino ? 'treino' : 'pronto'; J.alvo = null; J.conferida = ''; J.revelado = J.mostra = false; J.resta = A.tempo;
   limpar();
   if (J.treino) recado('Formem um número e calculem o valor.', 'Depois, toquem em Revelar.');
-  else recado(`${daVez()}, ${so() ? 'é a sua vez!' : 'a vez é de vocês!'}`, A.modo === 'camera' ? 'Peguem as placas e sorteiem o número.' : 'Hora de sortear o número.');
+  else recado(`${daVez()}, ${so() ? 'é a sua vez!' : 'a vez é de vocês!'}`, A.modo === 'camera' ? `Peguem as placas e sorteiem ${J.letra ? 'a letra secreta' : 'o número'}.` : `Hora de sortear ${J.letra ? 'a letra secreta' : 'o número'}.`);
   pintar();
 }
 // no modo mão, cada casa começa vazia (null) até alguém mostrar 0 ou 1
 function limpar() { bits.fill(A.modo === 'mao' ? null : 0); pos = 0; segura = { g: null, desde: 0 }; livre = bloqueio = confereEm = 0; }
 let giro, pos = 0, segura = { g: null, desde: 0 }, livre = 0, bloqueio = 0, confereEm = 0;
 function sortear() {
-  let n; const max = maximo();
-  if (J.usados.length >= max) J.usados = [];
-  do n = 1 + Math.floor(Math.random() * max); while (J.usados.includes(n));
+  let n; const f = faixa();
+  if (J.usados.length > f[1] - f[0]) J.usados = [];
+  do n = aoAcaso(f); while (J.usados.includes(n));
   J.usados.push(n); J.fase = 'sorteando'; recado('Sorteando…'); pintar();
   let k = 0; clearInterval(giro);
   giro = setInterval(() => {
-    if (++k < 15) { $('numero').textContent = 1 + Math.floor(Math.random() * max); sons.gira(); return; }
+    if (++k < 15) { $('numero').textContent = aoAcaso(f); sons.gira(); return; }
     clearInterval(giro); J.alvo = n; J.fase = 'valendo'; J.fim = performance.now() + A.tempo * 1000; fileira.zerar(); if (A.modo === 'mao') limpar();
     recado('Valendo!', { camera: 'Fiquem parados com as placas para a câmera conferir.', mao: 'Mostre 1 ou 0 com a mão para a casa acesa.' }[A.modo]); pintar(); $('principal').blur();
   }, 90);
@@ -661,15 +670,27 @@ function conferir(seq) {
   if (!d) {
     const s = Math.max(0, (J.fim - performance.now()) / 1000), p = 10 + Math.floor(s / 10);
     J.resta = s; J.pontos[quem()] += p; guardar(p); J.fase = 'fim'; sons.certo();
+    if (J.letra) { J.fase = 'letra'; recado(`Byte certo! Que letra é o ${J.alvo}?`, J.alvo === LETRA_A ? 'Dica: é a primeira letra da tabela.' : `Dica: o A é ${LETRA_A}. Conte a partir dele.`); return pintar(); }
     recado(`Certo! ${conta(J.alvo)}`, `Mais ${p} pontos para ${daVez()}.`); pintar(); festejar(); return;
   }
   sons.errado();
   recado(d > 0 ? `${so() ? 'Você formou' : 'Vocês formaram'} ${v}. ${d === 1 ? 'Falta' : 'Faltam'} ${d}.` : `${so() ? 'Você formou' : 'Vocês formaram'} ${v}. Tem ${-d} a mais.`, A.modo === 'mao' ? 'Vamos de novo, casa por casa. Mão aberta mantém a casa.' : 'O tempo continua. Mudem as placas!');
   if (A.modo === 'mao') { pos = 0; bloqueio = performance.now() + 2000; confereEm = 0; pintarValores(); }
 }
+// quem conduz a aula ouve a resposta e diz se acertaram a letra
+const PONTOS_LETRA = 5;
+function revelarLetra(ok) {
+  J.fase = 'fim'; J.mostra = true;
+  if (ok) { J.pontos[quem()] += PONTOS_LETRA; guardar(PONTOS_LETRA, true); sons.certo(); } else sons.gira();
+  recado(`${ok ? 'Isso! ' : ''}${J.alvo} é a letra ${letraDe(J.alvo)}`, `${conta(J.alvo)}. Em binário: ${texto(J.alvo)}${ok ? `. Mais ${PONTOS_LETRA} pontos.` : ''}`);
+  pintar(); if (ok) festejar();
+}
 function acabou(tempo) {
   J.fase = 'fim'; guardar(0); if (tempo) { J.resta = 0; sons.tempo(); }
-  recado(`${tempo ? 'O tempo acabou. ' : ''}${conta(J.alvo)}`, `Em binário: ${texto(J.alvo)}`); pintar();
+  J.mostra = J.letra;
+  if (J.letra) recado(`${tempo ? 'O tempo acabou. ' : ''}Era a letra ${letraDe(J.alvo)}`, `${conta(J.alvo)}. Em binário: ${texto(J.alvo)}`);
+  else recado(`${tempo ? 'O tempo acabou. ' : ''}${conta(J.alvo)}`, `Em binário: ${texto(J.alvo)}`);
+  pintar();
 }
 function avancar() {
   J.vez++; if (J.vez >= J.nomes.length * A.rodadas) return placar(); proximaVez();
@@ -686,12 +707,16 @@ function principal() {
   if (J.fase === 'pronto') sortear();
   else if (J.fase === 'pausa') pausar();
   else if (J.fase === 'fim') avancar();
+  else if (J.fase === 'letra') revelarLetra(true);
   else if (J.fase === 'treino') {
     if (J.revelado) return proximaVez();
     const s = A.modo === 'camera' ? leitura.completa && leitura.seq : !bits.includes(null) && bits.join('');
     if (!s && A.modo === 'mao') return recado('Ainda há casas vazias.', 'Mostre 1 ou 0 em cada uma.');
-    if (!s) return recado(`Preciso ver as ${A.pessoas} placas.`, 'Levantem as placas e fiquem parados.');
-    J.revelado = true; J.alvo = parseInt(s, 2); sons.certo(); recado(conta(J.alvo), `Em binário: ${s}`); pintar();
+    if (!s) return recado(`Preciso ver as ${casas()} placas.`, 'Levantem as placas e fiquem parados.');
+    J.revelado = true; J.alvo = parseInt(s, 2); J.mostra = J.letra && !!letraDe(J.alvo); sons.certo();
+    if (J.letra) recado(J.mostra ? `${J.alvo} é a letra ${letraDe(J.alvo)}` : `${J.alvo} não é letra maiúscula`, J.mostra ? `${conta(J.alvo)}. Em binário: ${s}` : `As maiúsculas vão de ${LETRA_A} a ${LETRA_Z}.`);
+    else recado(conta(J.alvo), `Em binário: ${s}`);
+    pintar();
   }
 }
 function pausar() {
@@ -704,11 +729,11 @@ function pintar() {
   const f = J.fase, g = quem(); colorir(CORES[g % 6]);
   $('grupo').textContent = J.nomes[g];
   $('info').textContent = J.treino ? 'Quanto vale?' : `Rodada ${Math.floor(J.vez / J.nomes.length) + 1} de ${A.rodadas}, ${J.pontos[g]} pontos`;
-  if (f !== 'sorteando') $('numero').textContent = J.alvo === null ? '?' : J.alvo;
+  if (f !== 'sorteando') { $('numero').textContent = J.alvo === null ? '?' : J.mostra ? letraDe(J.alvo) : J.alvo; $('numero').classList.toggle('letra', J.mostra); }
   $('tempo').hidden = J.treino; relogio();
-  const t = { pronto: 'Sortear número', sorteando: 'Sorteando…', pausa: 'Continuar', treino: J.revelado ? 'Outro número' : 'Revelar' };
+  const t = { pronto: J.letra ? 'Sortear letra' : 'Sortear número', letra: 'Acertou a letra', sorteando: 'Sorteando…', pausa: 'Continuar', treino: J.revelado ? 'Outro número' : 'Revelar' };
   $('principal').textContent = f === 'fim' ? (J.vez + 1 >= J.nomes.length * A.rodadas ? 'Ver o placar' : so() ? 'Próxima pessoa' : 'Próximo grupo') : t[f];
-  $('principal').hidden = f === 'valendo'; $('principal').disabled = f === 'sorteando' || (!fluxo && f !== 'fim');
+  $('principal').hidden = f === 'valendo'; $('principal').disabled = f === 'sorteando' || (!fluxo && f !== 'fim' && f !== 'letra'); $('errou').hidden = f !== 'letra';
   $('pausa').hidden = f !== 'valendo'; $('desistir').hidden = f !== 'valendo';
   $('som').innerHTML = `<svg viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18.500V5.500L7.500 9.500z"/>${A.som ? '<path d="M15.500 9.200a4 4 0 0 1 0 5.600M18.300 6.500a8 8 0 0 1 0 11"/>' : '<path d="M16 9.500l5 5M21 9.500l-5 5"/>'}</svg>`;
   $('som').title = A.som ? 'Desligar som' : 'Ligar som'; $('som').setAttribute('aria-label', $('som').title);
@@ -716,9 +741,9 @@ function pintar() {
   pintarValores();
 }
 function pintarValores() {
-  const cam = A.modo === 'camera', fim = (J.fase === 'fim' || J.revelado) && J.alvo !== null;
+  const cam = A.modo === 'camera', fim = (J.fase === 'fim' || J.fase === 'letra' || J.revelado) && J.alvo !== null;
   const s = fim ? texto(J.alvo) : cam ? (leitura.completa ? leitura.seq : '') : bits.map(b => b === null ? '' : '' + b);
-  pintarPlacas($('placas'), A.pessoas, s, A.ajuda || fim);
+  pintarPlacas($('placas'), casas(), s, A.ajuda || fim);
   [...$('placas').children].forEach((b, i) => b.classList.toggle('foco', maoAtiva() && i === pos));
 }
 let ultimoSeg = -1;
@@ -764,7 +789,7 @@ function semCamera(e) {
 }
 function pararCamera() { pedido++; rodada++; if (fluxo) { const f = fluxo; fluxo = null; f.getTracks().forEach(t => t.stop()); } video.srcObject = null; $('camera').hidden = true; leitura = { completa: false, seq: '' }; }
 function usarModo() {
-  $('legenda').hidden = A.modo !== 'mao'; fileira = criarFileira(A.pessoas); abrirCamera();
+  $('legenda').hidden = A.modo !== 'mao'; fileira = criarFileira(casas()); abrirCamera();
 }
 async function quadro() {
   requestAnimationFrame(quadro);
@@ -784,7 +809,7 @@ async function quadro() {
     }
     leitura = fileira.quadro(p, performance.now()); marcar(w, h);
     const n = leitura.vistas.length;
-    $('vejo').textContent = leitura.completa ? (leitura.parada ? 'Fileira lida' : 'Fiquem parados…') : `Vejo ${n} de ${A.pessoas} placas`;
+    $('vejo').textContent = leitura.completa ? (leitura.parada ? 'Fileira lida' : 'Fiquem parados…') : `Vejo ${n} de ${casas()} placas`;
     if (leitura.parada) conferir(leitura.seq);
     pintarValores();
   } finally { ocupado = false; }
@@ -815,7 +840,7 @@ function gesto(p) {
   return !polegar && [5, 9, 13, 17].every(fechado) ? 0 : null;
 }
 const SEGURAR = 700, RESPIRO = 900, ESQUECE = 500;
-const maoAtiva = () => A.modo === 'mao' && J && pos < A.pessoas && (J.fase === 'valendo' || (J.fase === 'treino' && !J.revelado));
+const maoAtiva = () => A.modo === 'mao' && J && pos < casas() && (J.fase === 'valendo' || (J.fase === 'treino' && !J.revelado));
 // A mão fica pequena na imagem inteira. Por isso o jogo olha um recorte quadrado por vez:
 // segue a mão que já viu ou procura de um lado e do outro.
 const corte = document.createElement('canvas'), cctx = corte.getContext('2d');
@@ -842,7 +867,7 @@ function lerMaos(agora) {
     if (ativa && agora >= bloqueio) k = Math.max(0, Math.min(1, (agora - Math.max(segura.desde, livre, bloqueio)) / SEGURAR));
     if (k === 1 && achou) { anotar(g, agora); k = 0; }
   }
-  $('vejo').textContent = J.fase === 'valendo' || J.fase === 'treino' ? (maoAtiva() ? (A.ajuda ? `Casa do ${2 ** (A.pessoas - 1 - pos)}: liga ou desliga?` : `Casa ${pos + 1} de ${A.pessoas}: liga ou desliga?`) : 'Pronto!') : g === null ? 'Mostre a mão' : `Estou vendo: ${g === 1 ? '1' : '0'}`;
+  $('vejo').textContent = J.fase === 'valendo' || J.fase === 'treino' ? (maoAtiva() ? (A.ajuda ? `Casa do ${2 ** (casas() - 1 - pos)}: liga ou desliga?` : `Casa ${pos + 1} de ${casas()}: liga ou desliga?`) : 'Pronto!') : g === null ? 'Mostre a mão' : `Estou vendo: ${g === 1 ? '1' : '0'}`;
   marcarMao(k, g, agora);
   if (confereEm && agora > confereEm && J.fase === 'valendo') { confereEm = 0; J.conferida = ''; conferir(bits.join('')); }
 }
@@ -850,7 +875,7 @@ function anotar(g, agora) {
   if (g !== 'aberta') bits[pos] = g;
   nota(bits[pos] ? 620 : 380, 0, .1); clarao = { bit: bits[pos], quando: agora };
   pos++; livre = agora + RESPIRO; // quem segura o mesmo gesto tem um respiro antes da próxima casa
-  if (pos >= A.pessoas) { const v = bits.indexOf(null); if (v >= 0) pos = v; else if (J.fase === 'valendo') confereEm = agora + 600; else recado('Quanto vale?', 'Calculem e toquem em Revelar.'); }
+  if (pos >= casas()) { const v = bits.indexOf(null); if (v >= 0) pos = v; else if (J.fase === 'valendo') confereEm = agora + 600; else recado('Quanto vale?', 'Calculem e toquem em Revelar.'); }
   pintarValores();
 }
 const OSSOS = [[0, 1, 2, 3, 4], [0, 5, 6, 7, 8], [5, 9, 10, 11, 12], [9, 13, 14, 15, 16], [13, 17, 18, 19, 20], [0, 17]];
@@ -877,9 +902,9 @@ function marcarMao(k, g, agora) {
 let R = { grupo: {}, individual: {} };
 try { const v = JSON.parse(localStorage.getItem('byteProntoRanking') || '{}'); R = { grupo: v.grupo || {}, individual: v.individual || {} }; } catch (e) {}
 const salvarRanking = () => { try { localStorage.setItem('byteProntoRanking', JSON.stringify(R)); } catch (e) {} };
-function guardar(p) {
+function guardar(p, extra) {
   const c = '_' + daVez().toLowerCase(), x = R[J.tipo][c] = R[J.tipo][c] || { p: 0, a: 0, j: 0 };
-  x.n = daVez(); x.p += p; x.j++; if (p) x.a++; salvarRanking();
+  x.n = daVez(); x.p += p; if (!extra) { x.j++; if (p) x.a++; } salvarRanking();
 }
 let aba = 'grupo', certeza = false;
 function verRanking(t) {
@@ -901,7 +926,7 @@ $('abas').onchange = e => { aba = e.target.value; certeza = false; pintarRanking
 $('zerar').onclick = () => { if (certeza) { R[aba] = {}; salvarRanking(); } certeza = !certeza; pintarRanking(); };
 
 /* ---------- botões ---------- */
-$('principal').onclick = principal; $('pausa').onclick = pausar; $('desistir').onclick = () => acabou(false);
+$('principal').onclick = principal; $('pausa').onclick = pausar; $('desistir').onclick = () => acabou(false); $('errou').onclick = () => revelarLetra(false);
 $('tentar').onclick = () => abrirCamera();
 $('camera').onchange = e => abrirCamera(e.target.value);
 $('som').onclick = () => { A.som = !A.som; salvar(); pintar(); };
@@ -916,7 +941,7 @@ $('sair').onclick = () => J.treino ? ajustar() : placar();
 $('deNovo').onclick = () => comecar(false); $('voltar').onclick = ajustar;
 $('verRanking').onclick = () => verRanking(individual() ? 'individual' : 'grupo'); $('irRanking').onclick = () => verRanking(J.tipo); $('sairRanking').onclick = inicio;
 document.addEventListener('keydown', e => {
-  if ((e.key === ' ' || e.key === 'Enter') && J && !$('jogo').hidden && document.activeElement === document.body && !$('principal').hidden && !$('principal').disabled) { e.preventDefault(); principal(); }
+  if ((e.key === ' ' || e.key === 'Enter') && J && J.fase !== 'letra' && !$('jogo').hidden && document.activeElement === document.body && !$('principal').hidden && !$('principal').disabled) { e.preventDefault(); principal(); }
 });
 opcoes();
 </script>

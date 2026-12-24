@@ -18,6 +18,10 @@ O jogo sorteia um número. O grupo levanta placas de 0 e 1 e forma esse número 
 
 A imagem da câmera é lida no próprio computador. O jogo não grava nem envia a imagem: a página bloqueia o contato com outros sites.
 
+## Números ou letras
+
+Em **Letras**, o jogo sorteia uma letra maiúscula da tabela ASCII (65 a 90). A turma forma o byte e depois descobre a letra. A tabela está na página 8 do PDF.
+
 ## Ranking
 
 O jogo soma os pontos de cada partida em dois rankings: individual e por grupo. O individual vale no modo Mãos. Os nomes e os pontos ficam só no navegador usado. Limpar os dados do navegador apaga o ranking.
