@@ -1,4 +1,6 @@
-# Byte-Pronto
+<img src="fonte/icones/logo.webp" alt="Bytepronto" width="520">
+
+# Bytepronto
 
 Jogo de sala de aula para ensinar números binários.
 
@@ -34,7 +36,7 @@ A leitura das placas e das mãos foi testada só com imagens e vídeos simulados
 
 Edite os arquivos da pasta `fonte` e rode `node fonte/montar.js`. Para gerar o PDF, é preciso ter o Playwright instalado.
 
-Os ícones 3D são desenhados por `fonte/icones/gerar.js`.
+Os ícones 3D são desenhados por `fonte/icones/gerar.js`, e a logo por `fonte/icones/logo.js`.
 
 As fontes Bricolage Grotesque e Hanken Grotesk usam a licença SIL Open Font License.
 

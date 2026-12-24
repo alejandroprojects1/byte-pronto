@@ -5,10 +5,11 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <!-- Nada sai do computador: o leitor de mãos não pode falar com nenhum outro site. -->
 <meta http-equiv="Content-Security-Policy" content="connect-src 'self' blob: data:">
-<title>Byte-Pronto</title>
+<title>Bytepronto</title>
+<link rel="icon" type="image/png" href="data:image/png;base64,/*ROSTO*/">
 <style>
 /*FONTES*/
-:root{--bg:#2b3df4;--t:#fff;--preto:#0c0e1d;--cinza:#eceef4;--raio:clamp(14px,2.4vh,28px);--mola:cubic-bezier(.3,1.5,.5,1)}
+:root{--bg:#f1f5f9;--t:#0c0e1d;--preto:#0c0e1d;--cinza:#eceef4;--raio:clamp(14px,2.4vh,28px);--mola:cubic-bezier(.3,1.5,.5,1)}
 *{box-sizing:border-box;margin:0}
 [hidden]{display:none!important}
 html,body{height:100%}
@@ -36,7 +37,8 @@ button{cursor:pointer;border:0;background:none}
 #inicio{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;padding:clamp(18px,4.4vh,48px) clamp(16px,4vw,72px)}
 .marca{display:flex;align-items:center;justify-content:space-between;gap:16px}
 .marca h1,#ajustes h2{font-family:"Numeros";font-weight:800;letter-spacing:-.03em;line-height:.9}
-.marca h1{font-size:clamp(2.3rem,min(7.4vw,12.5vh),7rem)}
+.marca h1{min-width:0;line-height:0}
+.marca img{display:block;width:min(100%,86vh);max-width:min(58vw,900px);height:auto;margin-left:-.3vw}
 .chamada{font-size:clamp(1.1rem,2.9vh,1.7rem);margin-top:clamp(8px,1.8vh,18px)}
 .escolha{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:clamp(16px,2.6vw,40px);margin-top:clamp(20px,4.4vh,48px)}
 .cartao{position:relative;display:flex;flex-direction:column;text-align:left;padding:0;color:#0c0e1d;border-radius:clamp(26px,5vh,48px);min-width:0;overflow:hidden;transition:transform .25s cubic-bezier(.2,.8,.3,1)}
@@ -192,7 +194,7 @@ legend{font-weight:700;margin-bottom:.45em;padding:0}
 <body>
 
 <main id="inicio">
-  <header class="marca"><h1>Byte-Pronto</h1><button class="bt" id="verRanking">Ranking</button></header>
+  <header class="marca"><h1><img data-ic="logo" alt="Bytepronto"></h1><button class="bt" id="verRanking">Ranking</button></header>
   <p class="chamada">Forme números e letras em binário antes do tempo acabar.</p>
   <div class="escolha">
     <button class="cartao placas-c" data-modo="camera">
@@ -687,9 +689,9 @@ $('tentar').onclick = () => abrirCamera();
 $('camera').onchange = e => abrirCamera(e.target.value);
 $('som').onclick = () => { A.som = !A.som; salvar(); pintar(); };
 $('cheia').onclick = () => { try { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen().catch(() => {}); } catch (e) {} };
-const CORMODO = { camera: CORES[3], mao: CORES[1] }, ICONES = {/*ICONES*/};
+const GELO = ['#f1f5f9', '#0c0e1d'], CORMODO = { camera: CORES[3], mao: CORES[1] }, ICONES = {/*ICONES*/};
 for (const i of document.querySelectorAll('[data-ic]')) i.src = ICONES[i.dataset.ic];
-const inicio = () => { colorir(CORES[0]); mostrar('inicio'); scrollTo(0, 0); };
+const inicio = () => { colorir(GELO); mostrar('inicio'); scrollTo(0, 0); };
 const ajustar = () => { pararCamera(); clearInterval(giro); J = null; colorir(CORMODO[A.modo]); opcoes(); mostrar('ajustes'); scrollTo(0, 0); };
 for (const c of document.querySelectorAll('[data-modo]')) c.onclick = () => { A.modo = c.dataset.modo; salvar(); ajustar(); };
 $('voltarInicio').onclick = inicio;
