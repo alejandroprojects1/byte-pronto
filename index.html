@@ -35,6 +35,9 @@ button{cursor:pointer;border:0;background:none}
 .placa.vazia .b{opacity:.35}
 .placa.foco{box-shadow:0 0 0 4px var(--bg),0 0 0 10px var(--t)}
 
+/* a cor de cada modo, no cartão e nos ajustes */
+.placas-c{--cor:#c6f432}.maos-c{--cor:#ff5c2b}
+
 /* início: o nome, uma frase e a escolha */
 #inicio{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;padding:clamp(20px,5vh,56px) clamp(16px,4vw,72px)}
 /* o nome ocupa a largura toda. BYTE e PRONTO trocam de peso: enquanto um liga, o outro desliga */
@@ -49,23 +52,25 @@ button{cursor:pointer;border:0;background:none}
 .elo{font-weight:700;padding:.3em 0;background:linear-gradient(currentColor,currentColor) 0 88%/100% 2px no-repeat;transition:background-size .3s}
 .elo:hover{background-size:0 2px}
 .escolha{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:clamp(12px,1.6vw,24px);margin-top:clamp(18px,3.8vh,40px)}
-.cartao{position:relative;display:flex;flex-direction:column;text-align:left;padding:0;background:var(--cinza);color:var(--preto);border-radius:clamp(20px,3.4vh,32px);min-width:0;overflow:hidden;transition:background-color .35s,color .35s}
+.cartao{position:relative;display:flex;flex-direction:column;text-align:left;padding:0;background:var(--cor);color:var(--preto);border-radius:clamp(20px,3.4vh,32px);min-width:0;overflow:hidden;transition:background-color .35s,color .35s}
 .cartao:hover,.cartao:focus-visible{background:var(--preto);color:#fff}
 .figura{flex:1 1 0;min-height:clamp(170px,30vh,560px);position:relative}
-.figura img{height:92%;max-width:100%;object-fit:contain;position:absolute;inset:0;margin:auto;filter:drop-shadow(0 16px 16px rgba(0,0,0,.16));transition:transform .5s cubic-bezier(.2,.8,.2,1)}
+.figura img{height:92%;max-width:100%;object-fit:contain;position:absolute;inset:0;margin:auto;filter:drop-shadow(0 16px 16px rgba(0,0,0,.22));transition:transform .5s cubic-bezier(.2,.8,.2,1)}
 .placas-c img{height:100%;top:5%}
 .maos-c img:first-child{translate:-22% 4%}
 .maos-c img:last-child{translate:24% 6%}
 .cartao:hover img{transform:translateY(-3%)}
 .txt{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:.1em 1.2em;padding:0 clamp(18px,2.2vw,36px) clamp(16px,3vh,30px)}
 .txt b{font-family:"Numeros";font-weight:700;letter-spacing:-.03em;line-height:1.1;font-size:clamp(1.9rem,5.4vh,3.2rem)}
-.txt span{font-size:clamp(1rem,2.3vh,1.3rem);opacity:.72}
+.txt span{font-size:clamp(1rem,2.3vh,1.3rem);font-weight:550}
 
 /* ajustes: à esquerda como se joga, à direita as opções */
 #ajustes{min-height:100vh;min-height:100dvh;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(20px,4vw,72px);padding:clamp(18px,4.4vh,48px) clamp(16px,4vw,72px)}
-.guia{display:flex;flex-direction:column;align-items:flex-start;gap:clamp(12px,2.6vh,28px);min-width:0}
+.guia{background:var(--cor);border-radius:clamp(20px,3.4vh,32px);padding:clamp(18px,3.2vh,34px) clamp(18px,2.2vw,36px);display:flex;flex-direction:column;align-items:flex-start;gap:clamp(12px,2.6vh,28px);min-width:0}
 #ajustes h2{font-family:"Numeros";font-weight:700;letter-spacing:-.035em;line-height:.95;font-size:clamp(2.6rem,min(12vh,8vw),6rem)}
-.guia img{filter:drop-shadow(0 14px 14px rgba(0,0,0,.16))}
+.guia .bt{background:var(--preto);color:#fff}
+.guia .bt:hover{background:#333}
+.guia img{filter:drop-shadow(0 14px 14px rgba(0,0,0,.22))}
 .guia-placas{flex:1;display:flex;flex-direction:column;justify-content:space-between;gap:16px;width:100%}
 .guia-placas img{flex:1 1 0;min-height:180px;max-height:46vh;object-fit:contain;align-self:center;max-width:100%}
 .guia ol{list-style:none;padding:0;counter-reset:n;display:grid;gap:.55em;font-size:1.15em;font-weight:600}
@@ -188,7 +193,7 @@ legend{font-weight:700;margin-bottom:.45em;padding:0}
  #tempo,.comcam #tempo{font-size:min(13vh,17vw);width:auto;min-width:1.9em;text-align:center}
  .cam{justify-content:center}.tela{height:auto;width:100%;max-width:none;align-self:center;max-height:100%}
 }
-@media (max-width:520px){#tabela li{grid-template-columns:1.6em minmax(0,1fr) auto}#tabela small{grid-row:2;grid-column:2}.topo{flex-wrap:wrap}#placas,.comcam #placas{height:18vh}.escolha{grid-template-columns:1fr}.figura{min-height:26vh}.op{flex-wrap:wrap}}
+@media (max-width:520px){.guia-maos{align-items:start}.guia-maos figure{justify-content:flex-start}.guia-maos figcaption{flex-direction:column;align-items:flex-start;gap:.3em}#tabela li{grid-template-columns:1.6em minmax(0,1fr) auto}#tabela small{grid-row:2;grid-column:2}.topo{flex-wrap:wrap}#placas,.comcam #placas{height:18vh}.escolha{grid-template-columns:1fr}.figura{min-height:26vh}.op{flex-wrap:wrap}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -210,7 +215,7 @@ legend{font-weight:700;margin-bottom:.45em;padding:0}
 </main>
 
 <main id="ajustes" hidden>
-  <section class="guia">
+  <section class="guia" id="guia">
     <button class="bt" id="voltarInicio">Voltar</button>
     <h2 id="nomeModo"></h2>
     <div id="guiaPlacas" class="guia-placas"><img data-ic="placas" alt=""><ol><li>Cada pessoa cuida de uma casa.</li><li>Quem entra na soma mostra 1. Quem não entra mostra 0.</li><li>Fiquem parados. A câmera confere.</li></ol></div>
@@ -599,7 +604,7 @@ function opcoes() {
   }
   $('ajuda').checked = A.ajuda;
   const letra = A.alvo === 'letra'; $('dicaLetra').hidden = !letra; $('campoCasas').hidden = $('campoNivel').hidden = letra;
-  $('quem').hidden = A.modo !== 'mao'; $('guiaMaos').hidden = A.modo !== 'mao'; $('guiaPlacas').hidden = A.modo === 'mao'; $('nomeModo').textContent = A.modo === 'mao' ? 'Mãos' : 'Placas'; $('campoGrupos').hidden = individual(); $('campoNomes').hidden = !individual(); $('estudantes').value = A.estudantes;
+  $('quem').hidden = A.modo !== 'mao'; $('guiaMaos').hidden = A.modo !== 'mao'; $('guiaPlacas').hidden = A.modo === 'mao'; $('guia').className = `guia ${A.modo === 'mao' ? 'maos-c' : 'placas-c'}`; $('nomeModo').textContent = A.modo === 'mao' ? 'Mãos' : 'Placas'; $('campoGrupos').hidden = individual(); $('campoNomes').hidden = !individual(); $('estudantes').value = A.estudantes;
   $('legPessoas').textContent = A.modo === 'camera' ? 'Pessoas por grupo' : 'Quantidade de casas';
 }
 $('form').addEventListener('change', e => {
