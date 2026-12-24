@@ -128,9 +128,11 @@ legend{font-weight:700;margin-bottom:.45em;padding:0}
 #numero{font-size:clamp(6rem,min(42vh,25vw),34rem);white-space:nowrap;margin-left:-.03em}
 .comcam #numero{font-size:clamp(5rem,min(34vh,19vw),28rem);margin-top:.06em}
 #tempo{position:relative;overflow:hidden;border-radius:var(--raio);background:color-mix(in srgb,var(--bg) 80%,#000);font-size:clamp(3.4rem,min(20vh,12vw),14rem);padding:.2em .22em .24em;isolation:isolate;width:100%}
-.comcam #tempo{font-size:clamp(3rem,min(14vh,8.5vw),10rem)}
+.comcam #tempo{font-size:clamp(2.4rem,min(11vh,6.6vw),8rem)}
 #tempo::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--preto);transform-origin:left;transform:scaleX(var(--f,1));transition:transform .1s linear}
-#tempo{color:#fff}
+#tempo{color:#fff;display:flex;align-items:center;gap:.24em;font-variant-numeric:tabular-nums}
+#tempo svg{flex:none;height:.92em;width:auto;fill:none;stroke:currentColor;stroke-width:5;stroke-linecap:round;stroke-linejoin:round}
+#tempo .ponteiro{transform-origin:24px 31px;transform:rotate(calc((1 - var(--f,1))*360deg));transition:transform .1s linear}
 #tempo.fim{background:var(--preto);animation:pulsa 1s infinite}
 #tempo.fim::before{background:#e11437}
 @keyframes pulsa{0%{transform:scale(1.035)}35%{transform:none}}
@@ -188,7 +190,7 @@ legend{font-weight:700;margin-bottom:.45em;padding:0}
  .palco{flex:1 1 0}
  .dados,.comcam .dados{display:flex;flex-direction:row;align-items:center;justify-content:space-between;height:auto;gap:16px}
  #numero,.comcam #numero{font-size:min(26vh,36vw)}
- #tempo,.comcam #tempo{font-size:min(13vh,17vw);width:auto;min-width:1.9em;text-align:center}
+ #tempo,.comcam #tempo{font-size:min(9vh,11vw);width:auto}
  .cam{justify-content:center}.tela{height:auto;width:100%;max-width:none;align-self:center;max-height:100%}
 }
 @media (max-width:520px){.guia-maos{align-items:start}.guia-maos figure{justify-content:flex-start}.guia-maos figcaption{flex-direction:column;align-items:flex-start;gap:.3em}#tabela li{grid-template-columns:1.6em minmax(0,1fr) auto}#tabela small{grid-row:2;grid-column:2}.topo{flex-wrap:wrap}#placas,.comcam #placas{height:18vh}.escolha{grid-template-columns:1fr}.figura{min-height:26vh}.op{flex-wrap:wrap}}
@@ -251,7 +253,7 @@ legend{font-weight:700;margin-bottom:.45em;padding:0}
   <section class="palco">
     <div class="dados">
       <div id="numero" class="num" aria-live="polite">?</div>
-      <div id="tempo" class="num" role="timer"></div>
+      <div id="tempo" class="num" role="timer" aria-label="Cronômetro"><svg viewBox="0 0 48 54" aria-hidden="true"><path d="M18 3h12M24 3v8M39 13l4 4"/><circle cx="24" cy="31" r="19"/><path class="ponteiro" d="M24 31V19"/></svg><span id="relogio"></span></div>
     </div>
     <div class="cam" id="cam"><div class="tela"><video id="video" autoplay playsinline muted></video><canvas id="marcas"></canvas><div id="vejo">Abrindo a câmera…</div><div id="semCam" hidden><p id="motivo"></p><button class="bt" id="tentar">Tentar de novo</button></div><div id="legenda" hidden><span><b class="num">1</b> indicador para cima</span><span><b class="num">0</b> mão fechada ou em O</span></div></div></div>
   </section>
@@ -514,7 +516,7 @@ let ultimoSeg = -1;
 function relogio() {
   if (!J || J.treino) return;
   const s = J.fase === 'valendo' ? Math.max(0, (J.fim - performance.now()) / 1000) : J.resta, i = Math.ceil(s);
-  $('tempo').textContent = i; $('tempo').style.setProperty('--f', s / A.tempo); $('tempo').classList.toggle('fim', i <= 10 && J.fase === 'valendo');
+  $('relogio').textContent = `${Math.floor(i / 60)}:${String(i % 60).padStart(2, '0')}`; $('tempo').style.setProperty('--f', s / A.tempo); $('tempo').classList.toggle('fim', i <= 10 && J.fase === 'valendo');
   if (J.fase === 'valendo') { if (i !== ultimoSeg && i <= 10 && i > 0) sons.tique(); ultimoSeg = i; if (s <= 0) acabou(true); }
 }
 setInterval(relogio, 100);
