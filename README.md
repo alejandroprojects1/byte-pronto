@@ -13,7 +13,7 @@ O jogo sorteia um número. O grupo levanta placas de 0 e 1 e forma esse número 
 ## Três jeitos de jogar
 
 - **Placas:** o grupo levanta placas de papel e a câmera confere.
-- **Mãos:** o estudante leva a mão até cada casa na tela. Indicador para cima liga (1). Mão fechada ou em O desliga (0). Só funciona pelo link do jogo, com internet na primeira vez.
+- **Mãos:** o jogo acende uma casa por vez e o estudante responde com a mão. Indicador para cima liga (1). Mão fechada ou em O desliga (0). Só funciona pelo link do jogo, com internet na primeira vez.
 - **Toque:** sem câmera, tocando nas placas da tela.
 
 A imagem da câmera é lida no próprio computador. O jogo não grava nem envia nada: a página bloqueia o contato com outros sites.
