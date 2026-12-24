@@ -1,4 +1,4 @@
-# Byte Humano
+# Byte-Pronto
 
 Jogo de sala de aula para ensinar números binários.
 
